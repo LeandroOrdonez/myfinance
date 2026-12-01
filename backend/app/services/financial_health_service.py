@@ -18,6 +18,20 @@ logger = logging.getLogger(__name__)
 class FinancialHealthService:
     """Service for calculating and managing financial health metrics"""
     
+    # Scores below this threshold trigger a recommendation
+    RECOMMENDATION_SCORE_THRESHOLD = 40
+
+    # Maps a recommendation category to its score attribute on FinancialHealth
+    CATEGORY_SCORE_ATTRIBUTES = {
+        "savings_rate": "savings_rate_score",
+        "expense_ratio": "expense_ratio_score",
+        "budget_adherence": "budget_adherence_score",
+        "debt_to_income": "debt_to_income_score",
+        "emergency_fund": "emergency_fund_score",
+        "spending_stability": "spending_stability_score",
+        "investment_rate": "investment_rate_score",
+    }
+    
     # Thresholds for scoring components (these could be made configurable)
     THRESHOLDS = {
         "savings_rate": {
@@ -70,6 +84,32 @@ class FinancialHealthService:
             "critical": 0.50    # More than 43% is critical
         }
     }
+
+    # Recommendation descriptions that embed a live metric value, keyed by title.
+    # Each entry is (FinancialHealth attribute name, description template) so the
+    # text can be regenerated against the latest score instead of going stale.
+    METRIC_RECOMMENDATION_TEMPLATES = {
+        "Increase Your Savings Rate": (
+            "savings_rate",
+            lambda v: f"Your current savings rate is {v:.1%}, which is below recommended levels. Aim to save at least 15% of your income."
+        ),
+        "Reduce Your Expense-to-Income Ratio": (
+            "expense_ratio",
+            lambda v: f"Your expenses are {v:.1%} of your income, which is higher than recommended. Try to keep expenses below 70% of income."
+        ),
+        "Reduce Debt-to-Income Ratio": (
+            "debt_to_income",
+            lambda v: f"Your debt payments are {v:.1%} of your income, which is higher than recommended. Aim to keep this below 30%."
+        ),
+        "Build Your Emergency Fund": (
+            "emergency_fund_months",
+            lambda v: f"You have approximately {v:.1f} months of expenses saved. Aim for at least 3-6 months."
+        ),
+        "Increase Your Investment Rate": (
+            "investment_rate",
+            lambda v: f"You're currently investing {v:.1%} of your income, which is below recommended levels. Aim to invest at least 10% of your income for long-term growth."
+        ),
+    }
     
     @staticmethod
     def get_health_score(db: Session, target_date: date = None) -> Optional[FinancialHealth]:
@@ -111,13 +151,20 @@ class FinancialHealthService:
         if existing_score and not force:
             return existing_score
             
-        # If forcing recalculation, delete old score and its recommendations first
+        # If forcing recalculation, delete old score and its recommendations first,
+        # preserving completion state by title so user marks survive recalculations
+        completed_recommendations = {}
         if existing_score and force:
             month_start = last_day.replace(day=1)
-            db.query(FinancialRecommendation).filter(
+            month_recommendations = db.query(FinancialRecommendation).filter(
                 FinancialRecommendation.date_created >= month_start,
                 FinancialRecommendation.date_created <= last_day
-            ).delete()
+            ).all()
+            completed_recommendations = {
+                rec.title: rec.date_completed for rec in month_recommendations if rec.is_completed
+            }
+            for rec in month_recommendations:
+                db.delete(rec)
             db.delete(existing_score)
             db.flush()
             
@@ -257,6 +304,7 @@ class FinancialHealthService:
         
         # Create separate FinancialRecommendation records for each recommendation
         for rec_data in recommendations:
+            is_completed = rec_data['title'] in completed_recommendations
             recommendation = FinancialRecommendation(
                 title=rec_data['title'],
                 description=rec_data['description'],
@@ -265,8 +313,8 @@ class FinancialHealthService:
                 priority=rec_data['priority'],
                 estimated_score_improvement=rec_data['estimated_score_improvement'],
                 date_created=last_day,
-                is_completed=False,
-                date_completed=None
+                is_completed=is_completed,
+                date_completed=completed_recommendations.get(rec_data['title']) if is_completed else None
             )
             db.add(recommendation)
         
@@ -325,7 +373,36 @@ class FinancialHealthService:
         if active_only:
             query = query.filter(FinancialRecommendation.is_completed == False)
             
-        return query.order_by(desc(FinancialRecommendation.priority)).all()
+        recommendations = query.order_by(desc(FinancialRecommendation.priority)).all()
+        
+        # Reconcile recommendations against the latest score: auto-complete ones
+        # whose triggering condition has been resolved, and refresh descriptions
+        # that embed a metric value so they don't go stale
+        latest_score = db.query(FinancialHealth).order_by(desc(FinancialHealth.date)).first()
+        if latest_score:
+            updated = False
+            for rec in recommendations:
+                score_attr = FinancialHealthService.CATEGORY_SCORE_ATTRIBUTES.get(rec.category)
+                if (score_attr
+                        and not rec.is_completed
+                        and (getattr(latest_score, score_attr) or 0) >= FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD):
+                    rec.is_completed = True
+                    rec.date_completed = date.today()
+                    updated = True
+                    continue
+                template = FinancialHealthService.METRIC_RECOMMENDATION_TEMPLATES.get(rec.title)
+                if template:
+                    attr, build_description = template
+                    description = build_description(getattr(latest_score, attr) or 0)
+                    if rec.description != description:
+                        rec.description = description
+                        updated = True
+            if updated:
+                db.commit()
+            if active_only:
+                recommendations = [r for r in recommendations if not r.is_completed]
+        
+        return recommendations
     
     @staticmethod
     def update_recommendation(db: Session, recommendation_id: int, is_completed: bool) -> FinancialRecommendation:
@@ -776,11 +853,13 @@ class FinancialHealthService:
         """Generate personalized recommendations based on financial health scores"""
         recommendations = []
         
+        metric_templates = FinancialHealthService.METRIC_RECOMMENDATION_TEMPLATES
+        
         # Add recommendations for low scores
-        if savings_rate_score < 40:
+        if savings_rate_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Increase Your Savings Rate",
-                "description": f"Your current savings rate is {savings_rate:.1%}, which is below recommended levels. Aim to save at least 15% of your income.",
+                "description": metric_templates["Increase Your Savings Rate"][1](savings_rate),
                 "category": "savings_rate",
                 "impact_area": "Savings Rate",
                 "priority": 5,
@@ -797,10 +876,10 @@ class FinancialHealthService:
                 "estimated_score_improvement": 15
             })
         
-        if expense_ratio_score < 40:
+        if expense_ratio_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Reduce Your Expense-to-Income Ratio",
-                "description": f"Your expenses are {expense_ratio:.1%} of your income, which is higher than recommended. Try to keep expenses below 70% of income.",
+                "description": metric_templates["Reduce Your Expense-to-Income Ratio"][1](expense_ratio),
                 "category": "expense_ratio",
                 "impact_area": "Expense Ratio",
                 "priority": 5,
@@ -817,7 +896,7 @@ class FinancialHealthService:
                 "estimated_score_improvement": 10
             })
         
-        if budget_adherence_score < 40:
+        if budget_adherence_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Improve Budget Consistency",
                 "description": "Your spending varies significantly from your typical patterns. Track expenses more closely to stay within category budgets.",
@@ -827,10 +906,10 @@ class FinancialHealthService:
                 "estimated_score_improvement": 15
             })
         
-        if debt_to_income_score < 40:
+        if debt_to_income_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Reduce Debt-to-Income Ratio",
-                "description": f"Your debt payments are {debt_to_income:.1%} of your income, which is higher than recommended. Aim to keep this below 30%.",
+                "description": metric_templates["Reduce Debt-to-Income Ratio"][1](debt_to_income),
                 "category": "debt_to_income",
                 "impact_area": "Debt-to-Income Ratio",
                 "priority": 4,
@@ -848,10 +927,10 @@ class FinancialHealthService:
                     "estimated_score_improvement": 10
                 })
         
-        if emergency_fund_score < 40:
+        if emergency_fund_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Build Your Emergency Fund",
-                "description": f"You have approximately {emergency_fund_months:.1f} months of expenses saved. Aim for at least 3-6 months.",
+                "description": metric_templates["Build Your Emergency Fund"][1](emergency_fund_months),
                 "category": "emergency_fund",
                 "impact_area": "Emergency Fund",
                 "priority": 5,
@@ -869,7 +948,7 @@ class FinancialHealthService:
                     "estimated_score_improvement": 10
                 })
         
-        if spending_stability_score < 40:
+        if spending_stability_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Stabilize Your Spending Patterns",
                 "description": "Your monthly expenses fluctuate significantly, which can make budgeting difficult. Work on more consistent spending habits.",
@@ -879,10 +958,10 @@ class FinancialHealthService:
                 "estimated_score_improvement": 10
             })
         
-        if investment_rate_score < 40:
+        if investment_rate_score < FinancialHealthService.RECOMMENDATION_SCORE_THRESHOLD:
             recommendations.append({
                 "title": "Increase Your Investment Rate",
-                "description": f"You're currently investing {investment_rate:.1%} of your income, which is below recommended levels. Aim to invest at least 10% of your income for long-term growth.",
+                "description": metric_templates["Increase Your Investment Rate"][1](investment_rate),
                 "category": "investment_rate",
                 "impact_area": "Investment Rate",
                 "priority": 4,

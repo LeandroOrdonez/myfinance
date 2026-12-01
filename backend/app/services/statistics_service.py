@@ -3,6 +3,7 @@ from datetime import date
 import calendar
 from ..models.statistics import FinancialStatistics, CategoryStatistics, StatisticsPeriod
 from ..models.transaction import Transaction, TransactionType, ExpenseCategory, IncomeCategory
+from ..models.financial_health import FinancialHealth
 from sqlalchemy import func, extract, and_, or_, text
 import logging
 
@@ -395,6 +396,20 @@ class StatisticsService:
         StatisticsService.update_category_statistics(db, transaction_date)
         
         db.commit()
+        
+        # Refresh the health score for this month if one exists, so it doesn't
+        # go stale relative to the statistics it was derived from. Imported here
+        # to avoid a circular import at module load time.
+        from .financial_health_service import FinancialHealthService
+        existing_score = db.query(FinancialHealth).filter(
+            FinancialHealth.score_year == transaction_date.year,
+            FinancialHealth.score_month == transaction_date.month
+        ).first()
+        if existing_score:
+            try:
+                FinancialHealthService.calculate_health_score(db, transaction_date, force=True)
+            except Exception as e:
+                logger.warning(f"Failed to refresh health score for {transaction_date}: {str(e)}")
 
     @staticmethod
     def update_category_statistics(db: Session, transaction_date: date):

@@ -165,6 +165,15 @@ async def upload_csv(
                 
             db.commit()
             
+            # Update statistics for each affected month (also refreshes that
+            # month's financial health score if one exists)
+            affected_months = {t.transaction_date.replace(day=1) for t in db_transactions}
+            for month_start in affected_months:
+                try:
+                    StatisticsService.update_statistics(db, month_start)
+                except Exception as e:
+                    logger.warning(f"Failed to update statistics for {month_start}: {str(e)}")
+            
             # Refresh to get IDs and add to suggestion service
             for trans in db_transactions:
                 db.refresh(trans)
