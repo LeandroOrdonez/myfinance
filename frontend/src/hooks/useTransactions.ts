@@ -10,7 +10,7 @@ import {
   ActionType,
 } from '../types/transaction';
 import { transactionService } from '../services/transactionService';
-import { useActionHistory } from './useActionHistory';
+import { useActionHistoryContext } from '../contexts/ActionHistoryContext';
 import { statisticService } from '../services/statisticService';
 
 export const useTransactions = () => {
@@ -18,7 +18,7 @@ export const useTransactions = () => {
   const [statistics, setStatistics] = useState<CategoryStatistics[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { addAction, undoLastAction, canUndo } = useActionHistory();
+  const { addAction, undoLastAction, canUndo } = useActionHistoryContext();
 
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
@@ -46,7 +46,7 @@ export const useTransactions = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalTransactions, setTotalTransactions] = useState(0);
-  const PAGE_SIZE = 7;
+  const PAGE_SIZE = 15;
 
   const [sortParams, setSortParams] = useState<SortParams>({
     field: 'date',

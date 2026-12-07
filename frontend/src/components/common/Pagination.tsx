@@ -67,6 +67,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                   )}
                   <button
                     onClick={() => onPageChange(page)}
+                    aria-current={currentPage === page ? 'page' : undefined}
                     className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
                       currentPage === page
                         ? 'z-10 bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-400'

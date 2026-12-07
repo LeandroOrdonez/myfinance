@@ -23,6 +23,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { AuthWrapper } from './components/auth/AuthWrapper';
 import { PrivacyProvider } from './contexts/PrivacyContext';
+import { ActionHistoryProvider } from './contexts/ActionHistoryContext';
 import { CashFlows } from './components/dashboard/CashFlows';
 import { CategoryAverages } from './components/dashboard/CategoryAverages';
 import PeriodSelector from './components/common/PeriodSelector';
@@ -116,44 +117,19 @@ const TransactionsView = () => {
     setCurrentPage,
     sortParams,
     setSortParams,
+    refreshData,
   } = useTransactions();
 
   if (loading) return <Loading variant="progress" size="large" />;
   if (error) return (
-    <div className="mt-4">
-      <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead className="bg-gray-50 dark:bg-gray-800">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Date
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Description
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Amount
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Type
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Category
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white text-xs dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-            <tr>
-              <td colSpan={7} className="text-center py-4">
-                <div className="text-gray-500 dark:text-gray-400">{error}</div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div className="mt-4 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-900/10 p-6 text-center">
+      <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+      <button
+        onClick={() => refreshData()}
+        className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:focus:ring-offset-gray-800"
+      >
+        Try again
+      </button>
     </div>
   );
 
@@ -201,6 +177,7 @@ function App() {
       <AuthProvider>
         <PrivacyProvider>
           <AuthWrapper>
+            <ActionHistoryProvider>
             <BrowserRouter>
             <Routes>
             <Route 
@@ -276,6 +253,7 @@ function App() {
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
             </BrowserRouter>
+            </ActionHistoryProvider>
           </AuthWrapper>
         </PrivacyProvider>
       </AuthProvider>

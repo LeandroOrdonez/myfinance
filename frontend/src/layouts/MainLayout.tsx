@@ -6,7 +6,7 @@ import { Sidebar } from '../components/common/Sidebar';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { PrivacyToggle } from '../components/common/PrivacyToggle';
 import { LogoutButton } from '../components/auth/LogoutButton';
-import { useTransactions } from '../hooks/useTransactions';
+import { useActionHistoryContext } from '../contexts/ActionHistoryContext';
 import { UserGreeting } from '../components/dashboard/UserGreeting';
 import { Menu } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -34,7 +34,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const currentView = currentPath === '/' ? 'dashboard' : (currentPath.split('/')[1] || 'dashboard');
 
   // For the undo functionality on the transactions page
-  const { handleUndo, canUndo } = useTransactions();
+  const { undoLastAction, canUndo } = useActionHistoryContext();
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)');
@@ -55,6 +55,14 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   useEffect(() => {
     setMobileNavOpen(false);
   }, [location.pathname]);
+
+  const handleUndo = async (): Promise<boolean> => {
+    const success = await undoLastAction();
+    if (success) {
+      window.dispatchEvent(new CustomEvent('finance-data-updated'));
+    }
+    return success;
+  };
 
   const toggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);
