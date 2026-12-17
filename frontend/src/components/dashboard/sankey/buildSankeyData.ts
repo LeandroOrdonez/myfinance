@@ -1,5 +1,3 @@
-import { TransactionType } from '../../../types/transaction';
-
 export interface CategoryAverageItem {
   category_name: string;
   transaction_type: string;

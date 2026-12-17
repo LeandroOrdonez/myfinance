@@ -1,6 +1,7 @@
 import React from 'react';
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid, Legend, ReferenceLine } from 'recharts';
+import { Area, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid, Legend, ReferenceLine } from 'recharts';
 import { usePrivacyMode } from '../../../../contexts/PrivacyContext';
+import { formatAxisAmount } from './formatAxisAmount';
 import { formatPrivateAmount } from '../../../../utils/formatPrivateAmount';
 import { ActualNetWorthPoint, buildActualHistory } from './actualNetWorthHistory';
 
@@ -27,7 +28,7 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
 
   if (!data || !data.dates || data.dates.length === 0) {
     return (
-      <div className="w-full h-[400px] flex items-center justify-center border rounded-lg shadow-sm p-4">
+      <div className="w-full h-[240px] sm:h-[285px] flex items-center justify-center border rounded-lg shadow-sm p-4">
         <p className="text-gray-500">No projection data available</p>
       </div>
     );
@@ -49,14 +50,14 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
     ...data.dates.map((date, index) => ({ date, projected: projectedSeries[index] })),
   ];
   const valueLabel = showReal ? 'Real' : 'Nominal';
-  const lineColor = showReal ? '#6366f1' : '#10b981';
+  const lineColor = 'var(--income)';
 
   // Format currency for tooltip
   const formatCurrency = (value: number) =>
     formatPrivateAmount(
       value,
       privacyMode,
-      (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n)
+      (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n)
     );
 
   // Format date for display
@@ -88,13 +89,13 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
 
   return (
     <div className="w-full min-w-0">
-      <div className="h-[400px]">
+      <div className="h-[240px] sm:h-[285px]">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart
+          <ComposedChart
             data={chartData}
             margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />
             <XAxis 
               dataKey="date" 
               tickFormatter={formatDate}
@@ -103,9 +104,9 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
               minTickGap={30}
             />
             <YAxis 
-              tickFormatter={(value) => formatCurrency(value)}
+              tickFormatter={(value) => formatPrivateAmount(value, privacyMode, formatAxisAmount)}
               tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }}
-              width={80}
+              width={58}
             />
             <Tooltip content={<CustomTooltip />} />
             {hasActuals && <Legend />}
@@ -113,7 +114,7 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
               <ReferenceLine x={lastActual.date} stroke="#9ca3af" strokeDasharray="4 4" label={{ value: 'Last history month', position: 'insideTopRight', fontSize: 12, fill: 'var(--color-text-secondary)' }} />
             )}
             {hasActuals && (
-              <Line
+              <Line isAnimationActive={false}
                 type="monotone"
                 dataKey="actual"
                 name={`Actual Net Worth (${valueLabel})`}
@@ -123,7 +124,9 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
                 activeDot={{ r: 6 }}
               />
             )}
-            <Line
+            <Area isAnimationActive={false}
+              fill={lineColor}
+              fillOpacity={0.07}
               type="monotone"
               dataKey="projected"
               name={`${hasActuals ? 'Projected ' : ''}Net Worth (${valueLabel})`}
@@ -133,7 +136,7 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
               dot={false}
               activeDot={{ r: 6 }}
             />
-          </LineChart>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
     </div>

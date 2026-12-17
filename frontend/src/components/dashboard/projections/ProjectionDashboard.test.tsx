@@ -51,7 +51,7 @@ test('opens the default forecast and changes summaries with the chart value basi
   expect(screen.getByText('Real chart')).toBeInTheDocument();
   expect(screen.getByText(/900/)).toBeInTheDocument();
   expect(screen.getByText(/Inflation assumption: 0.0%/)).toBeInTheDocument();
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+  fireEvent.change(screen.getByRole('combobox',{name:'Scenario'}), { target: { value: '1' } });
   await waitFor(() => expect(fetchResults).toHaveBeenLastCalledWith(1));
   expect(fetchScenarios).toHaveBeenCalledTimes(1);
 });
@@ -166,4 +166,16 @@ test('the assumption table distinguishes the saved calculation from current edit
   expect(within(table).getByRole('columnheader', { name: 'Calculated' })).toBeInTheDocument();
   expect(within(table).getByRole('cell', { name: '1%' })).toBeInTheDocument();
   expect(within(table).getByRole('cell', { name: /3% Changed/ })).toBeInTheDocument();
+});
+
+test('limits the forecast to available results and requests the chosen horizon', async () => {
+  renderDashboard();
+  await screen.findByText('Nominal chart');
+  await click(screen.getByRole('button', {name:'20 years'}));
+  expect(screen.getByText(/Only 60 months/)).toBeInTheDocument();
+  await click(screen.getByRole('button', {name:'Calculate forecast'}));
+  await waitFor(()=>expect(calculate).toHaveBeenCalledWith(2,240));
+  await screen.findByText('Nominal chart');
+  await click(screen.getByRole('button',{name:'1 year'}));
+  expect(screen.queryByText(/Only 60 months/)).not.toBeInTheDocument();
 });

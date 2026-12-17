@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T15:51:39Z",
+  "title": "Design System: MyFinance",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Indigo",
+        "canonical": "#3e53ce",
+        "tonalRamp": [
+          "oklch(15% 0.0220 270.5)",
+          "oklch(27% 0.0660 270.5)",
+          "oklch(38% 0.1200 270.5)",
+          "oklch(50% 0.1700 270.5)",
+          "oklch(62% 0.1700 270.5)",
+          "oklch(74% 0.1100 270.5)",
+          "oklch(85% 0.0600 270.5)",
+          "oklch(95% 0.0200 270.5)"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Deep indigo",
+        "canonical": "#3246b5",
+        "tonalRamp": [
+          "oklch(15% 0.0220 269.9)",
+          "oklch(27% 0.0660 269.9)",
+          "oklch(38% 0.1200 269.9)",
+          "oklch(50% 0.1700 269.9)",
+          "oklch(62% 0.1700 269.9)",
+          "oklch(74% 0.1100 269.9)",
+          "oklch(85% 0.0600 269.9)",
+          "oklch(95% 0.0200 269.9)"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Action indigo",
+        "canonical": "#3e53ce",
+        "tonalRamp": [
+          "oklch(15% 0.0220 270.5)",
+          "oklch(27% 0.0660 270.5)",
+          "oklch(38% 0.1200 270.5)",
+          "oklch(50% 0.1700 270.5)",
+          "oklch(62% 0.1700 270.5)",
+          "oklch(74% 0.1100 270.5)",
+          "oklch(85% 0.0600 270.5)",
+          "oklch(95% 0.0200 270.5)"
+        ]
+      },
+      "income": {
+        "role": "secondary",
+        "displayName": "Income blue",
+        "canonical": "#485de2",
+        "tonalRamp": [
+          "oklch(15% 0.0220 271.1)",
+          "oklch(27% 0.0660 271.1)",
+          "oklch(38% 0.1200 271.1)",
+          "oklch(50% 0.1700 271.1)",
+          "oklch(62% 0.1700 271.1)",
+          "oklch(74% 0.1100 271.1)",
+          "oklch(85% 0.0600 271.1)",
+          "oklch(95% 0.0200 271.1)"
+        ]
+      },
+      "spending": {
+        "role": "secondary",
+        "displayName": "Spending orange",
+        "canonical": "#e07837",
+        "tonalRamp": [
+          "oklch(15% 0.0220 49.6)",
+          "oklch(27% 0.0660 49.6)",
+          "oklch(38% 0.1200 49.6)",
+          "oklch(50% 0.1505 49.6)",
+          "oklch(62% 0.1505 49.6)",
+          "oklch(74% 0.1100 49.6)",
+          "oklch(85% 0.0600 49.6)",
+          "oklch(95% 0.0200 49.6)"
+        ]
+      },
+      "savings": {
+        "role": "secondary",
+        "displayName": "Savings teal",
+        "canonical": "#149681",
+        "tonalRamp": [
+          "oklch(15% 0.0220 177.7)",
+          "oklch(27% 0.0660 177.7)",
+          "oklch(38% 0.1076 177.7)",
+          "oklch(50% 0.1076 177.7)",
+          "oklch(62% 0.1076 177.7)",
+          "oklch(74% 0.1076 177.7)",
+          "oklch(85% 0.0600 177.7)",
+          "oklch(95% 0.0200 177.7)"
+        ]
+      },
+      "shortfall": {
+        "role": "secondary",
+        "displayName": "Shortfall red",
+        "canonical": "#b43638",
+        "tonalRamp": [
+          "oklch(15% 0.0220 24.0)",
+          "oklch(27% 0.0660 24.0)",
+          "oklch(38% 0.1200 24.0)",
+          "oklch(50% 0.1624 24.0)",
+          "oklch(62% 0.1624 24.0)",
+          "oklch(74% 0.1100 24.0)",
+          "oklch(85% 0.0600 24.0)",
+          "oklch(95% 0.0200 24.0)"
+        ]
+      },
+      "positive": {
+        "role": "secondary",
+        "displayName": "Positive balance",
+        "canonical": "#087563",
+        "tonalRamp": [
+          "oklch(15% 0.0220 176.8)",
+          "oklch(27% 0.0660 176.8)",
+          "oklch(38% 0.0917 176.8)",
+          "oklch(50% 0.0917 176.8)",
+          "oklch(62% 0.0917 176.8)",
+          "oklch(74% 0.0917 176.8)",
+          "oklch(85% 0.0600 176.8)",
+          "oklch(95% 0.0200 176.8)"
+        ]
+      },
+      "warning-text": {
+        "role": "secondary",
+        "displayName": "Warning brown",
+        "canonical": "#a25319",
+        "tonalRamp": [
+          "oklch(15% 0.0220 51.7)",
+          "oklch(27% 0.0660 51.7)",
+          "oklch(38% 0.1200 51.7)",
+          "oklch(50% 0.1241 51.7)",
+          "oklch(62% 0.1241 51.7)",
+          "oklch(74% 0.1100 51.7)",
+          "oklch(85% 0.0600 51.7)",
+          "oklch(95% 0.0200 51.7)"
+        ]
+      },
+      "rest": {
+        "role": "secondary",
+        "displayName": "Other categories",
+        "canonical": "#689897",
+        "tonalRamp": [
+          "oklch(15% 0.0220 194.3)",
+          "oklch(27% 0.0516 194.3)",
+          "oklch(38% 0.0516 194.3)",
+          "oklch(50% 0.0516 194.3)",
+          "oklch(62% 0.0516 194.3)",
+          "oklch(74% 0.0516 194.3)",
+          "oklch(85% 0.0516 194.3)",
+          "oklch(95% 0.0200 194.3)"
+        ]
+      },
+      "bg-primary": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#fafbff",
+        "tonalRamp": [
+          "oklch(15% 0.0054 275.0)",
+          "oklch(27% 0.0054 275.0)",
+          "oklch(38% 0.0054 275.0)",
+          "oklch(50% 0.0054 275.0)",
+          "oklch(62% 0.0054 275.0)",
+          "oklch(74% 0.0054 275.0)",
+          "oklch(85% 0.0054 275.0)",
+          "oklch(95% 0.0054 275.0)"
+        ]
+      },
+      "bg-secondary": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "#f3f5fc",
+        "tonalRamp": [
+          "oklch(15% 0.0096 273.4)",
+          "oklch(27% 0.0096 273.4)",
+          "oklch(38% 0.0096 273.4)",
+          "oklch(50% 0.0096 273.4)",
+          "oklch(62% 0.0096 273.4)",
+          "oklch(74% 0.0096 273.4)",
+          "oklch(85% 0.0096 273.4)",
+          "oklch(95% 0.0096 273.4)"
+        ]
+      },
+      "bg-tertiary": {
+        "role": "neutral",
+        "displayName": "Selection",
+        "canonical": "#e5eaff",
+        "tonalRamp": [
+          "oklch(15% 0.0220 275.2)",
+          "oklch(27% 0.0289 275.2)",
+          "oklch(38% 0.0289 275.2)",
+          "oklch(50% 0.0289 275.2)",
+          "oklch(62% 0.0289 275.2)",
+          "oklch(74% 0.0289 275.2)",
+          "oklch(85% 0.0289 275.2)",
+          "oklch(95% 0.0200 275.2)"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Header band",
+        "canonical": "#eef1fc",
+        "tonalRamp": [
+          "oklch(15% 0.0151 273.9)",
+          "oklch(27% 0.0151 273.9)",
+          "oklch(38% 0.0151 273.9)",
+          "oklch(50% 0.0151 273.9)",
+          "oklch(62% 0.0151 273.9)",
+          "oklch(74% 0.0151 273.9)",
+          "oklch(85% 0.0151 273.9)",
+          "oklch(95% 0.0151 273.9)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel surface",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.9)",
+          "oklch(27% 0.0000 89.9)",
+          "oklch(38% 0.0000 89.9)",
+          "oklch(50% 0.0000 89.9)",
+          "oklch(62% 0.0000 89.9)",
+          "oklch(74% 0.0000 89.9)",
+          "oklch(85% 0.0000 89.9)",
+          "oklch(95% 0.0000 89.9)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Panel edge",
+        "canonical": "#e0e5f1",
+        "tonalRamp": [
+          "oklch(15% 0.0171 267.8)",
+          "oklch(27% 0.0171 267.8)",
+          "oklch(38% 0.0171 267.8)",
+          "oklch(50% 0.0171 267.8)",
+          "oklch(62% 0.0171 267.8)",
+          "oklch(74% 0.0171 267.8)",
+          "oklch(85% 0.0171 267.8)",
+          "oklch(95% 0.0171 267.8)"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Navy",
+        "canonical": "#191f3d",
+        "tonalRamp": [
+          "oklch(15% 0.0220 273.1)",
+          "oklch(27% 0.0573 273.1)",
+          "oklch(38% 0.0573 273.1)",
+          "oklch(50% 0.0573 273.1)",
+          "oklch(62% 0.0573 273.1)",
+          "oklch(74% 0.0573 273.1)",
+          "oklch(85% 0.0573 273.1)",
+          "oklch(95% 0.0200 273.1)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary text",
+        "canonical": "#535b78",
+        "tonalRamp": [
+          "oklch(15% 0.0220 272.5)",
+          "oklch(27% 0.0480 272.5)",
+          "oklch(38% 0.0480 272.5)",
+          "oklch(50% 0.0480 272.5)",
+          "oklch(62% 0.0480 272.5)",
+          "oklch(74% 0.0480 272.5)",
+          "oklch(85% 0.0480 272.5)",
+          "oklch(95% 0.0200 272.5)"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted text",
+        "canonical": "#5f6680",
+        "tonalRamp": [
+          "oklch(15% 0.0220 273.1)",
+          "oklch(27% 0.0421 273.1)",
+          "oklch(38% 0.0421 273.1)",
+          "oklch(50% 0.0421 273.1)",
+          "oklch(62% 0.0421 273.1)",
+          "oklch(74% 0.0421 273.1)",
+          "oklch(85% 0.0421 273.1)",
+          "oklch(95% 0.0200 273.1)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "amount": {
+        "displayName": "Amount",
+        "purpose": "Summary totals"
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Page names"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel titles"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Workspace text and data rows"
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Primary buttons and navigation"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Period options and report links"
+      }
+    },
+    "shadows": [
+      {
+        "name": "current-page",
+        "value": "0 2px 6px #0f18400a",
+        "purpose": "Current page in the main navigation"
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "More options menu"
+      },
+      {
+        "name": "switcher-hover",
+        "value": "inset 0 0 0 1px var(--color-border)",
+        "purpose": "Hovered, unselected period"
+      }
+    ],
+    "motion": [
+      {
+        "name": "flow",
+        "value": "opacity 0.15s",
+        "purpose": "Highlight the selected flow"
+      },
+      {
+        "name": "theme",
+        "value": "background-color 0.2s ease, color 0.2s ease",
+        "purpose": "Body theme change"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Transition and animation duration when reduced motion is requested"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-max",
+        "value": "374px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "sparkline-hidden-max",
+        "value": "1000px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "primary",
+      "description": "Create a budget or scenario.",
+      "html": "<button class=\"ds-primary\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg>Add budget</button>",
+      "css": ".ds-primary{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:var(--color-accent,#3e53ce);color:white;font-weight:600;line-height:20px;padding:10px 16px;border:0;border-radius:8px}.ds-primary:is(:hover,:active){background:var(--color-accent-dark,#3246b5)}.ds-primary:disabled{opacity:.5;cursor:default}.ds-primary:focus-visible{outline:2px solid var(--action,#3e53ce);outline-offset:2px}"
+    },
+    {
+      "name": "Report link",
+      "kind": "button",
+      "refersTo": "text-action",
+      "description": "Open related records or a report.",
+      "html": "<a href=\"#flow\" class=\"ds-link\">Money flow<svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></a>",
+      "css": ".ds-link{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);text-decoration:none;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--action,#3e53ce);padding:6px 4px;border-radius:6px}.ds-link:is(:hover,:active){background:var(--color-bg-tertiary,#e5eaff);color:var(--action,#3e53ce)}.ds-link:focus-visible{outline:2px solid var(--action,#3e53ce);outline-offset:2px}"
+    },
+    {
+      "name": "Date field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Filter transactions by date.",
+      "html": "<input class=\"ds-field\" type=\"date\" aria-label=\"Start date\">",
+      "css": ".ds-field{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);border:1px solid var(--color-border,#e0e5f1);background:var(--color-surface,#fff);box-sizing:border-box;min-height:44px;border-radius:8px;padding:10px 12px;line-height:20px}.ds-field:is(:hover,:active){cursor:text}.ds-field:focus-visible{outline:2px solid var(--action,#3e53ce);outline-offset:2px}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "app-nav-current",
+      "description": "Show the active section in the header band.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a aria-current=\"page\" href=\"#dashboard\">Dashboard</a><a href=\"#analytics\">Analytics</a></nav>",
+      "css": ".ds-nav{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);display:flex;gap:4px;padding:12px;background:var(--band,#eef1fc)}.ds-nav a{text-decoration:none;border-radius:8px;padding:8px 16px;color:inherit;font-weight:600;line-height:20px}.ds-nav a[aria-current]{background:var(--color-surface,#fff);color:var(--action,#3e53ce);box-shadow:0 2px 6px #0f18400a}.ds-nav a:is(:hover,:active){background:var(--color-bg-tertiary,#e5eaff);color:var(--action,#3e53ce)}.ds-nav a:focus-visible{outline:2px solid var(--action,#3e53ce);outline-offset:2px}"
+    },
+    {
+      "name": "Period switcher",
+      "kind": "chip",
+      "refersTo": "switcher-pressed",
+      "description": "Choose a report period.",
+      "html": "<div class=\"ds-period\" role=\"group\" aria-label=\"Period\"><button aria-pressed=\"false\">3M</button><button aria-pressed=\"false\">6M</button><button aria-pressed=\"true\">12M</button></div>",
+      "css": ".ds-period{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);border:1px solid var(--color-border,#e0e5f1);background:var(--color-surface,#fff);display:inline-flex;gap:2px;padding:3px;border-radius:8px}.ds-period button{cursor:pointer;background:transparent;color:var(--color-text-secondary,#535b78);border:0;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600}.ds-period button:enabled:not([aria-pressed=true]):is(:hover,:active){background:var(--color-bg-secondary,#f3f5fc);color:var(--color-text-primary,#191f3d);box-shadow:inset 0 0 0 1px var(--color-border,#e0e5f1)}.ds-period button[aria-pressed=true]{background:var(--color-bg-tertiary,#e5eaff);color:var(--action,#3e53ce)}.ds-period button:disabled{opacity:.5;cursor:default}@media(pointer:coarse){.ds-period button{min-height:44px}}.ds-period button:focus-visible{outline:2px solid var(--action,#3e53ce);outline-offset:2px}"
+    },
+    {
+      "name": "Summary total",
+      "kind": "card",
+      "refersTo": "stat",
+      "description": "Pair a total with a monthly average and trend.",
+      "html": "<div class=\"ds-stat\"><div><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7v10h10M17 7 7 17\"/></svg>Income</div><div><strong>€12,300</strong><svg class=\"ds-trend\" viewBox=\"0 0 100 33\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 27C25 27 25 15 50 15S75 5 100 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/></svg></div><small>€4,100 / month</small></div>",
+      "css": ".ds-stat{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);border:1px solid var(--color-border,#e0e5f1);background:var(--color-surface,#fff);border-radius:14px;padding:20px;display:grid;gap:4px}.ds-stat div{display:flex;align-items:center;gap:8px}.ds-stat svg{color:var(--income,#485de2)}.ds-stat strong{font-size:30px;font-weight:650;letter-spacing:-.04em;line-height:1.35;overflow-wrap:anywhere}.ds-stat small{font-size:.8rem;color:var(--color-text-muted,#5f6680)}.ds-trend{width:27%;height:2.1rem;margin-left:auto}"
+    },
+    {
+      "name": "Budget gauge",
+      "kind": "custom",
+      "refersTo": "track",
+      "description": "Show actual use of a monthly limit.",
+      "html": "<div class=\"ds-gauge\"><span class=\"ds-track\"><span></span></span><small>85%</small></div>",
+      "css": ".ds-gauge{font:14px/1.5 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--color-text-primary,#191f3d);display:flex;align-items:center;gap:8px}.ds-track{height:12px;flex:1;background:var(--band,#eef1fc);border-radius:6px}.ds-track span{display:block;width:85%;height:100%;background:var(--spending,#e07837);border-radius:6px}.ds-gauge small{font-size:.8rem;color:var(--color-text-muted,#5f6680)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "At a glance",
+    "overview": "Give income, spending and savings equal space. Keep the period and currency in view so a household can compare all three figures before reading a chart.\n\nUse the Trends palette to connect a total to its history. A selected month reveals its figures beside a link to the underlying records. Keep monthly limits and forecasts in their own sections.",
+    "keyCharacteristics": [
+      "Three aligned totals with a short comparison beneath each.",
+      "Indigo controls, navy figures and color-coded series.",
+      "Charts paired with amounts and keyboard-accessible links."
+    ],
+    "rules": [
+      {
+        "name": "The Category Color Rule",
+        "body": "Use the ranked groups from `overview.ts` for the ring, category list and Money flow. A category keeps its color across views of the same period. Its rank can change with the period.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use `useMoney` for overview amounts, including accessible labels, so privacy mode masks both.",
+      "Do keep forecast assumptions and calculation status with projected results."
+    ],
+    "donts": [
+      "Don't rely on color or hover alone to communicate a chart value.",
+      "Don't let the selected month replace the full-period totals."
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import { HoldingsValueEditor } from './HoldingsValueEditor';
 import { ScenarioCard } from './ScenarioCard';
 
 interface ScenarioManagerProps {
+  months: number;
   scenarios: ProjectionScenario[];
   onScenariosChange: () => void;
   isLoading: boolean;
@@ -21,7 +22,7 @@ interface NotificationProps {
   message: string;
 }
 
-const ScenarioManager: React.FC<ScenarioManagerProps> = ({ scenarios, onScenariosChange, isLoading, editScenarioId, onEditHandled, onViewForecast }) => {
+const ScenarioManager: React.FC<ScenarioManagerProps> = ({ months, scenarios, onScenariosChange, isLoading, editScenarioId, onEditHandled, onViewForecast }) => {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -167,7 +168,7 @@ const ScenarioManager: React.FC<ScenarioManagerProps> = ({ scenarios, onScenario
     if (busy) return;
     try {
       setIsCalculating(scenarioId);
-      await calculateProjection(scenarioId);
+      await calculateProjection(scenarioId, Math.max(120, months));
       showNotification('success', 'Forecast calculated', 'The forecast has been calculated successfully.');
       onViewForecast?.(scenarioId, true);
     } catch {
@@ -206,16 +207,17 @@ const ScenarioManager: React.FC<ScenarioManagerProps> = ({ scenarios, onScenario
       )}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <h2 className="text-lg font-medium">Projection scenarios</h2>
-        <button type="button" disabled={busy} onClick={openCreateDialog} className="flex items-center min-h-11 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50"><Plus className="mr-2 h-4 w-4" aria-hidden="true" />Create scenario</button>
+        <button type="button" disabled={busy} onClick={openCreateDialog} className="primary"><Plus className="mr-2 h-4 w-4" aria-hidden="true" />Create scenario</button>
       </div>
-      <HoldingsValueEditor value={sharedHoldingsValue} disabled={busy || !scenarios.length} onSaved={onScenariosChange} />
       {isLoading ? <p role="status" className="py-8 text-gray-600 dark:text-gray-300">Loading scenarios…</p> : !scenarios.length ? (
         <div className="p-4 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200"><h3 className="font-medium">No scenarios yet</h3><p className="text-sm">Create a scenario to start exploring your financial future.</p></div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid gap-3">
           {scenarios.map(scenario => <ScenarioCard key={scenario.id} scenario={scenario} busy={busy} isCalculating={isCalculating === scenario.id} isRecomputing={isRecomputing} onCalculate={() => handleCalculateProjection(scenario.id)} onView={onViewForecast ? () => onViewForecast(scenario.id) : undefined} onEdit={() => openEditDialog(scenario)} onDelete={() => openDeleteDialog(scenario)} onRecompute={handleRecomputeBaseScenario} />)}
         </div>
       )}
+
+      <HoldingsValueEditor value={sharedHoldingsValue} disabled={busy || !scenarios.length} onSaved={onScenariosChange} />
 
       {/* Create Scenario Dialog */}
       <ScenarioFormDialog isOpen={isCreateDialogOpen} onClose={() => setIsCreateDialogOpen(false)} title="Create scenario" description="Choose assumptions for a possible financial future. Defaults are a starting point, not financial advice." formData={formData} onInputChange={handleInputChange} onSwitchChange={handleSwitchChange} onParametersChange={handleParametersChange} onSubmit={handleCreateScenario} submitLabel="Create scenario" isSaving={isSaving} error={formError} />

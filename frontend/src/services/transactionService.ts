@@ -28,6 +28,7 @@ export const transactionService = {
     filters: {
       search?: string;
       category?: string;
+      currency?: string;
       start_date?: string;
       end_date?: string;
     } = {}
@@ -51,7 +52,7 @@ export const transactionService = {
 
   updateCategory: async (
     transactionId: number,
-    category: ExpenseCategory | IncomeCategory,
+    category: ExpenseCategory | IncomeCategory | '',
     transactionType: TransactionType
   ): Promise<Transaction> => {
     const response = await axios.patch(
@@ -87,4 +88,4 @@ export const transactionService = {
     
     return response.data;
   }
-}; 
+};

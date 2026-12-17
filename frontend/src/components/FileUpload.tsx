@@ -160,15 +160,15 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess }) => {
     <>
       <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
         <Dialog.Trigger asChild>
-          <button className={clsx(
-            'flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm',
+          <button aria-label="Upload CSV" title="Upload CSV" className={clsx(
+            'flex items-center gap-2 p-2.5 xl:px-4 rounded-lg font-medium text-sm',
             'bg-accent text-white shadow-sm',
             'hover:bg-accent-dark hover:shadow-md hover:-translate-y-0.5',
             'transition-all duration-200',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
           )}>
             <Upload className="w-4 h-4" />
-            <span>Upload</span>
+            <span className="hidden xl:inline">Upload</span>
           </button>
         </Dialog.Trigger>
 

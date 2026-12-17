@@ -1,3 +1,4 @@
+import { Brand } from '../common/Brand';
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Delete } from "lucide-react";
@@ -95,7 +96,7 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4">
+    <div className="flex flex-col items-center justify-center min-h-screen p-4">
       <AnimatePresence mode="wait">
         {isUnlocked ? (
           <motion.div
@@ -129,9 +130,9 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center gap-8 w-full max-w-sm"
+            className="flex flex-col items-center justify-center gap-6 w-full max-w-xs"
           >
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Enter PIN to Unlock</h1>
+            <Brand/><h1 className="text-xl font-semibold tracking-tight">Enter your PIN</h1>
 
             {isLocked ? (
               <motion.div
@@ -145,7 +146,7 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
             ) : (
               <>
                 <motion.div
-                  className="flex gap-4 mb-8"
+                  className="flex gap-4 mb-2"
                   animate={
                     status === "error"
                       ? {
@@ -167,17 +168,17 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
                             : status === "error"
                               ? "#ef4444"
                               : pin[i]
-                                ? "#1f2937"
+                                ? "#3e53ce"
                                 : "#e5e7eb",
                       }}
                       transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                      className="w-14 h-14 rounded-full flex items-center justify-center transition-colors duration-300"
+                      className="w-6 h-6 rounded-full flex items-center justify-center transition-colors duration-300"
                     >
                       {pin[i] && (
                         <motion.div
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
-                          className="w-6 h-6 bg-white rounded-full"
+                          className="w-2 h-2 bg-white rounded-full"
                         />
                       )}
                     </motion.div>
@@ -196,7 +197,7 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
                           key={index}
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
-                          onClick={handleDelete}
+                          aria-label="Delete digit" onClick={handleDelete}
                           className="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mx-auto"
                           disabled={isLocked}
                         >
@@ -211,7 +212,7 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => handleKeyPress(key.toString())}
-                        className="w-16 h-16 rounded-full bg-white dark:bg-gray-800 shadow-md flex items-center justify-center text-2xl font-medium text-gray-800 dark:text-gray-200 mx-auto"
+                        className="w-16 h-16 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] hover:bg-[var(--band)] flex items-center justify-center text-2xl font-medium text-gray-800 dark:text-gray-200 mx-auto"
                         disabled={isLocked}
                       >
                         {key}
@@ -221,8 +222,8 @@ export const PinUnlock: React.FC<PinUnlockProps> = ({
                 </div>
 
                 {attempts > 0 && !isLocked && (
-                  <div className="text-red-500 text-sm mt-4">
-                    Failed attempts: {attempts}/{maxAttempts}
+                  <div role="alert" className="text-[var(--shortfall)] text-sm mt-4">
+                    {maxAttempts-attempts} attempts remaining
                   </div>
                 )}
               </>

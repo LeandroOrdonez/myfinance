@@ -34,7 +34,7 @@ export const useScenarioComparison = (selectedScenarioIds: number[], refreshVers
   }, [selectedScenarioIds]);
 
   // Calculate projections for all selected scenarios
-  const calculateAll = useCallback(async () => {
+  const calculateAll = useCallback(async (months = 120) => {
     if (selectedScenarioIds.length === 0 || calculating.current) return false;
     const request = ++requestId.current;
     calculating.current = true;
@@ -45,11 +45,12 @@ export const useScenarioComparison = (selectedScenarioIds: number[], refreshVers
       
       // Calculate projections for all selected scenarios
       for (const scenarioId of selectedScenarioIds) {
-        await calculateProjection(scenarioId);
+        await calculateProjection(scenarioId, months);
       }
       
       // Load comparison data after calculations
       const data = await compareScenarios(selectedScenarioIds);
+      if (!data) throw new Error('Missing scenario results');
       if (request !== requestId.current) return false;
       setComparisonData(data);
       setCalculatedAt(new Date());

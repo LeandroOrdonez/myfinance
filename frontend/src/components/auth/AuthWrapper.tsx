@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { PinUnlock } from './PinUnlock';
-import SplashScreen from './SplashScreen';
+import { SplashScreen } from './SplashScreen';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface AuthWrapperProps {
@@ -9,15 +9,9 @@ interface AuthWrapperProps {
 
 export const AuthWrapper: React.FC<AuthWrapperProps> = ({ children }) => {
   const { isAuthenticated, login, userName, setUserName } = useAuth();
-  const [showSplash, setShowSplash] = useState<boolean>(userName === null);
 
-  const handleSplashComplete = (name: string) => {
-    setUserName(name);
-    setShowSplash(false);
-  };
-
-  if (showSplash) {
-    return <SplashScreen onComplete={handleSplashComplete} />;
+  if (!userName) {
+    return <SplashScreen onComplete={setUserName} />;
   }
 
   if (!isAuthenticated) {

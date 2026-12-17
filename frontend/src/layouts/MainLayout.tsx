@@ -1,176 +1,110 @@
-import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { FileUpload } from '../components/FileUpload';
-import { UndoButton } from '../components/UndoButton';
-import { Sidebar } from '../components/common/Sidebar';
-import { ThemeToggle } from '../components/common/ThemeToggle';
+import { Brand } from '../components/common/Brand';
+import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import {
+  LayoutDashboard,
+  Wallet,
+  ArrowLeftRight,
+  TrendingUp,
+  ChartNoAxesCombined,
+  Ellipsis,
+  Lock,
+  Activity,
+  TriangleAlert,
+  ChartColumn,
+} from 'lucide-react';
+import * as Menu from '@radix-ui/react-dropdown-menu';
 import { PrivacyToggle } from '../components/common/PrivacyToggle';
-import { LogoutButton } from '../components/auth/LogoutButton';
-import { useActionHistoryContext } from '../contexts/ActionHistoryContext';
-import { UserGreeting } from '../components/dashboard/UserGreeting';
-import { Menu } from 'lucide-react';
-import * as Dialog from '@radix-ui/react-dialog';
-import clsx from 'clsx';
+import { ThemeToggle } from '../components/common/ThemeToggle';
+import { useAuth } from '../contexts/AuthContext';
+import { FileUpload } from '../components/FileUpload';
+import { statisticService } from '../services/statisticService';
 
-interface MainLayoutProps {
-  children: React.ReactNode;
-  onUploadSuccess?: () => void;
-  showUndoButton?: boolean;
+const pages = [
+  ['dashboard', 'Dashboard', LayoutDashboard],
+  ['analytics', 'Analytics', ChartNoAxesCombined],
+  ['transactions', 'Transactions', ArrowLeftRight],
+  ['budgets', 'Budgets', Wallet],
+  ['projections', 'Projections', TrendingUp],
+] as const;
+
+const tools = [
+  ['/reports', 'More reports', ChartColumn],
+  ['/financial-health', 'Financial health', Activity],
+  ['/anomalies', 'Anomalies', TriangleAlert],
+] as const;
+
+async function refreshAfterUpload() {
+  try {
+    await statisticService.initializeStatistics();
+  } catch (error) {
+    console.error('Unable to refresh statistics', error);
+  } finally {
+    window.dispatchEvent(new Event('finance-data-updated'));
+  }
 }
 
-export const MainLayout: React.FC<MainLayoutProps> = ({
-  children,
-  onUploadSuccess = () => {},
-  showUndoButton = false,
-}) => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  // Extract the current view from the URL path
-  const currentPath = location.pathname;
-  const currentView = currentPath === '/' ? 'dashboard' : (currentPath.split('/')[1] || 'dashboard');
-
-  // For the undo functionality on the transactions page
-  const { undoLastAction, canUndo } = useActionHistoryContext();
-
+export const MainLayout = () => {
+  const { logout, userName } = useAuth();
+  const { pathname, search } = useLocation();
+  const duration = new URLSearchParams(search).get('months');
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1024px)');
-    const handleBreakpoint = () => {
-      if (desktop.matches) setMobileNavOpen(false);
-    };
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-
-    handleScroll();
-    desktop.addEventListener('change', handleBreakpoint);
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      desktop.removeEventListener('change', handleBreakpoint);
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    setMobileNavOpen(false);
-  }, [location.pathname]);
-
-  const handleUndo = async (): Promise<boolean> => {
-    const success = await undoLastAction();
-    if (success) {
-      window.dispatchEvent(new CustomEvent('finance-data-updated'));
-    }
-    return success;
-  };
-
-  const toggleSidebar = () => {
-    setSidebarCollapsed(!sidebarCollapsed);
-  };
-
-  const handleNavigate = (view: string) => {
-    navigate(`/${view}`);
-
-    setMobileNavOpen(false);
-  };
-
-  // Format current date
-  const today = new Date().toLocaleDateString('en-IE', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
-    <div className="min-h-screen bg-[var(--color-bg-primary)] flex">
-      {/* Sidebar */}
-      <div className="hidden lg:block">
-        <Sidebar
-          activeView={currentView}
-          onNavigate={handleNavigate}
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={toggleSidebar}
-        />
-      </div>
-
-      {/* Main Content */}
-      <div
-        className={clsx(
-          'flex-1 min-w-0 transition-all duration-300 ease-out motion-reduce:transition-none min-h-screen',
-          sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
-        )}
-      >
-        {/* Sticky Header */}
-        <header
-          className={clsx(
-            'sticky top-0 z-20 transition-all duration-200',
-            scrolled
-              ? 'bg-[var(--color-bg-primary)]/80 backdrop-blur-lg shadow-sm border-b border-[var(--color-border)]'
-              : 'bg-transparent'
-          )}
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-            <div className="flex flex-wrap justify-between items-center gap-4">
-              {/* Left: Navigation, greeting & date */}
-              <div className="flex items-center gap-3 min-w-0">
-                <Dialog.Root open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-                  <Dialog.Trigger asChild>
-                    <button
-                      type="button"
-                      aria-label="Open navigation"
-                      aria-expanded={mobileNavOpen}
-                      aria-controls="mobile-navigation"
-                      className="lg:hidden shrink-0 p-2 rounded-lg text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      <Menu className="w-5 h-5" aria-hidden="true" />
-                    </button>
-                  </Dialog.Trigger>
-                  <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-                    <Dialog.Content
-                      id="mobile-navigation"
-                      aria-describedby={undefined}
-                      className="fixed inset-y-0 left-0 z-50 w-72 max-w-[calc(100vw-3rem)] bg-[var(--color-bg-secondary)] shadow-xl focus:outline-none"
-                    >
-                      <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-                      <Sidebar
-                        activeView={currentView}
-                        onNavigate={handleNavigate}
-                        collapsed={false}
-                        onToggleCollapse={() => setMobileNavOpen(false)}
-                        mobile
-                      />
-                    </Dialog.Content>
-                  </Dialog.Portal>
-                </Dialog.Root>
-                <div className="min-w-0">
-                  <UserGreeting />
-                  <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{today}</p>
-                </div>
-              </div>
-
-              {/* Right: Actions */}
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <PrivacyToggle />
-                <FileUpload onUploadSuccess={onUploadSuccess} />
-                <ThemeToggle />
-
-                {showUndoButton && (
-                  <UndoButton onUndo={handleUndo} canUndo={canUndo} />
-                )}
-
-                <LogoutButton />
-              </div>
-            </div>
+    <>
+      <header className="app-bar">
+        <div className="frame flex flex-wrap items-center justify-between gap-y-2 py-2.5 lg:py-3">
+          <Link to="/dashboard">
+            <Brand />
+          </Link>
+          <nav aria-label="Main" className="app-nav">
+            {pages.map(([path, label, Icon]) => (
+              <NavLink
+                key={path}
+                to={{
+                  pathname: '/' + path,
+                  search: duration && ['analytics', 'dashboard'].includes(path) ? 'months=' + duration : '',
+                }}
+              >
+                <Icon size={17} aria-hidden="true" className="sm:hidden" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-0.5 sm:gap-1">
+            <FileUpload onUploadSuccess={refreshAfterUpload} />
+            <PrivacyToggle />
+            <ThemeToggle />
+            <Menu.Root>
+              <Menu.Trigger aria-label="More options" className="icon-button">
+                <Ellipsis size={20} />
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Content sideOffset={7} align="end" className="app-menu">
+                  <Menu.Label className="text-xs muted max-w-48 truncate px-3 py-2">{userName}</Menu.Label>
+                  {tools.map(([to, label, Icon]) => (
+                    <Menu.Item key={to} asChild>
+                      <Link to={to}>
+                        <Icon size={17} />
+                        {label}
+                      </Link>
+                    </Menu.Item>
+                  ))}
+                  <Menu.Separator className="my-1 border-t border-[var(--color-border)]" />
+                  <Menu.Item onSelect={logout}>
+                    <Lock size={17} />
+                    Lock app
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Portal>
+            </Menu.Root>
           </div>
-        </header>
-
-        {/* Page Content */}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
-          {children}
-        </main>
-      </div>
-    </div>
+        </div>
+      </header>
+      <main className="frame pb-10 pt-5 sm:pt-7">
+        <Outlet />
+      </main>
+    </>
   );
-}; 
+};

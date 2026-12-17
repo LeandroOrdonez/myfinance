@@ -1,279 +1,372 @@
-import React, { useState, useMemo, useRef } from 'react';
-import clsx from 'clsx';
-import {
-  Activity, CheckCircle, RefreshCw, Upload,
-  TrendingUp, TrendingDown, Calendar,
-  AlertTriangle, Loader2, Sparkles, ArrowDownCircle, ArrowUpCircle, Scale
-} from 'lucide-react';
-import { useSummary } from '../../hooks/useSummary';
-import { SummaryCard } from './SummaryCard';
-import { OverviewTab } from './OverviewTab';
-import { SpendingTab } from './SpendingTab';
-import { HealthTab } from './HealthTab';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowDownLeft, ArrowUpRight, PiggyBank } from 'lucide-react';
 import { usePrivacyMode } from '../../contexts/PrivacyContext';
-import { formatPrivateAmount } from '../../utils/formatPrivateAmount';
+import { Dot, ReportLink, ReportState, Stat } from './ReportUI';
+import {
+  Group,
+  monthLabel,
+  percent,
+  Summary,
+  summarize,
+  topGroups,
+  transactionsLink,
+  useMoney,
+  useOverview,
+} from './overview';
+import { MoneyFlow } from './MoneyFlow';
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-
-const tabs = [
-  { id: 'overview', label: 'Overview', icon: TrendingUp },
-  { id: 'spending', label: 'Spending Analysis', icon: Activity },
-  { id: 'health', label: 'Financial Health', icon: Sparkles },
-];
-
-const statusVariant = (status: string): 'success' | 'warning' | 'danger' | 'info' => {
-  switch (status.toLowerCase()) {
-    case 'excellent':
-    case 'good':
-      return 'success';
-    case 'average':
-      return 'warning';
-    case 'poor':
-      return 'warning';
-    case 'critical':
-      return 'danger';
-    default:
-      return 'info';
-  }
+const Metrics = ({ summary: s }: { summary: Summary }) => {
+  const cash = useMoney();
+  const count = s.series.length;
+  return (
+    <div className="stat-grid">
+      <Stat
+        label="Income"
+        icon={ArrowDownLeft}
+        color="var(--income)"
+        amount={s.income}
+        note={cash(s.income / count) + ' / month'}
+        values={s.series.map((row) => row.income)}
+      />
+      <Stat
+        label="Spending"
+        icon={ArrowUpRight}
+        color="var(--spending)"
+        amount={s.spent}
+        note={cash(s.spent / count) + ' / month'}
+        values={s.series.map((row) => row.spent)}
+      />
+      <Stat
+        label="Savings"
+        icon={PiggyBank}
+        color="var(--savings)"
+        amount={s.net}
+        note={s.income ? percent(s.net, s.income) + ' of income' : 'Income less spending'}
+        values={s.series.map((row) => row.net)}
+      />
+    </div>
+  );
 };
 
-export const Home: React.FC = () => {
-  const { data, loading, error, refreshSummary } = useSummary();
-  const [activeTab, setActiveTab] = useState('overview');
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+const Allocation = ({ summary: s }: { summary: Summary }) => {
+  const cash = useMoney();
   const { privacyMode } = usePrivacyMode();
-
-  const combinedTrendData = useMemo(() => {
-    if (!data) return [];
-    const months = data.income_analysis.monthly_trends.map(t => t.month);
-    return months.map(month => {
-      const income = data.income_analysis.monthly_trends.find(t => t.month === month)?.amount || 0;
-      const expense = Math.abs(data.expense_analysis.monthly_trends.find(t => t.month === month)?.amount || 0);
-      return { month, income, expense };
-    });
-  }, [data]);
-
-  const periodTotals = useMemo(() => {
-    if (!data) return { income: 0, spent: 0, net: 0 };
-    const income = data.income_analysis.monthly_trends.reduce((sum, t) => sum + t.amount, 0);
-    const spent = data.expense_analysis.monthly_trends.reduce((sum, t) => sum + Math.abs(t.amount), 0);
-    return { income, spent, net: income - spent };
-  }, [data]);
-
-  const formatCurrency = (val: number) =>
-    formatPrivateAmount(
-      val,
-      privacyMode,
-      (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n)
-    );
-
-  const formatCurrencyCompact = (val: number) =>
-    formatPrivateAmount(
-      val,
-      privacyMode,
-      (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 }).format(n)
-    );
-
-  const handleTabKeyDown = (e: React.KeyboardEvent, index: number) => {
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-    if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-    if (e.key === 'Home') nextIndex = 0;
-    if (e.key === 'End') nextIndex = tabs.length - 1;
-    if (nextIndex !== null) {
-      e.preventDefault();
-      setActiveTab(tabs[nextIndex].id);
-      tabRefs.current[nextIndex]?.focus();
-    }
-  };
-
-  // Full-screen loading only when there is no prior data to keep showing
-  if (loading && !data) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <div className="relative">
-          <Loader2 className="h-12 w-12 text-accent animate-spin" />
-          <div className="absolute inset-0 h-12 w-12 bg-accent/20 blur-xl rounded-full" />
-        </div>
-        <p className="text-[var(--color-text-muted)] font-medium mt-6 animate-pulse">
-          Generating your financial summary...
-        </p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] p-4 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-danger/10 flex items-center justify-center mb-4">
-          <AlertTriangle className="h-8 w-8 text-danger" />
-        </div>
-        <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-2">Could not load your summary</h2>
-        <p className="text-[var(--color-text-muted)] mb-6">{error}</p>
-        <button
-          onClick={refreshSummary}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-dark transition-colors"
-        >
-          <RefreshCw size={16} /> Retry
-        </button>
-      </div>
-    );
-  }
-
-  if (!data) return null;
-
-  if (data.transaction_summary.total_count === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] p-4 text-center max-w-md mx-auto">
-        <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mb-4">
-          <Upload className="h-8 w-8 text-accent" />
-        </div>
-        <h1 className="text-xl font-bold text-[var(--color-text-primary)] mb-2">No transactions yet</h1>
-        <p className="text-[var(--color-text-muted)] mb-2">
-          Import a bank statement to see where your money goes. MyFinance supports
-          CSV exports from ING and KBC.
-        </p>
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Use the <span className="font-semibold text-[var(--color-text-primary)]">Upload</span> button
-          in the header to upload your first statement.
-        </p>
-      </div>
-    );
-  }
-
-  const savingsMetric = data.financial_health.metrics.savings_rate;
-
+  const [chosen, setChosen] = useState('');
+  const current = s.series.find((row) => row.month === chosen) ?? s.series[s.series.length - 1];
+  const peak = Math.max(1, ...s.series.map((row) => Math.max(row.income, row.spent)));
+  const step = 10 ** Math.floor(Math.log10(peak)) / 2;
+  const ceiling = Math.ceil(peak / step) * step;
+  const axis = new Intl.NumberFormat('en-IE', {
+    style: 'currency',
+    currency: 'EUR',
+    notation: 'compact',
+    maximumFractionDigits: 2,
+  });
+  const deficit = s.series.some((row) => row.net < 0);
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Page Header */}
-      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
-            Financial Overview
-          </h1>
-          <p className="text-[var(--color-text-muted)] flex items-center gap-2 mt-1 text-sm">
-            <Calendar size={14} />
-            Reporting Period: {data.data_period.start_date} to {data.data_period.end_date}
-          </p>
+    <section className="panel flex flex-col">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <h2>Income allocation</h2>
+        <div className="plot-key">
+          <span>
+            <Dot color="var(--spending)" />
+            Spent
+          </span>
+          <span>
+            <Dot color="var(--savings)" />
+            Saved
+          </span>
+          {deficit && (
+            <span>
+              <Dot color="var(--shortfall)" />
+              Shortfall
+            </span>
+          )}
         </div>
-      </header>
-
-      {/* Period cash flow — where did my money go */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard
-          title="Spent Last 12 Months"
-          value={formatCurrency(periodTotals.spent)}
-          subtitle={`${data.transaction_summary.total_count} transactions`}
-          icon={<ArrowDownCircle size={22} />}
-          variant="danger"
-          trendIcon={<TrendingDown size={12} />}
-        />
-
-        <SummaryCard
-          title="Income Last 12 Months"
-          value={formatCurrency(periodTotals.income)}
-          subtitle={`${data.income_analysis.primary_sources.length} source${data.income_analysis.primary_sources.length === 1 ? '' : 's'}`}
-          icon={<ArrowUpCircle size={22} />}
-          variant="success"
-          trendIcon={<TrendingUp size={12} />}
-        />
-
-        <SummaryCard
-          title="Net Cash Flow"
-          value={formatCurrency(periodTotals.net)}
-          subtitle={periodTotals.net >= 0 ? 'Income exceeded spending' : 'Spending exceeded income'}
-          icon={<Scale size={22} />}
-          variant={periodTotals.net >= 0 ? 'success' : 'danger'}
-          trendIcon={periodTotals.net >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-        />
-
-        <SummaryCard
-          title="Savings Rate"
-          value={`${(savingsMetric.value * 100).toFixed(1)}%`}
-          subtitle={savingsMetric.status}
-          icon={<Activity size={22} />}
-          variant={statusVariant(savingsMetric.status)}
-          trendIcon={statusVariant(savingsMetric.status) === 'success' ? <CheckCircle size={12} /> : <AlertTriangle size={12} />}
-        />
       </div>
-
-      {/* Tabs */}
-      <div
-        role="tablist"
-        aria-label="Dashboard sections"
-        className="flex border-b border-[var(--color-border)] gap-1 overflow-x-auto"
-      >
-        {tabs.map((tab, index) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-
-          return (
+      <div className="allocation-plot">
+        {[0, 1, 2, 3, 4].map((t) => (
+          <div key={t} className="plot-line" style={{ bottom: t * 25 + '%' }}>
+            <span>{!privacyMode && axis.format((ceiling * t) / 4)}</span>
+          </div>
+        ))}
+        <div className="absolute inset-0 flex">
+          {s.series.map((row) => (
             <button
-              key={tab.id}
-              ref={(el) => { tabRefs.current[index] = el; }}
-              role="tab"
-              id={`dashboard-tab-${tab.id}`}
-              aria-selected={isActive}
-              aria-controls={`dashboard-panel-${tab.id}`}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, index)}
-              className={clsx(
-                'flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all duration-200',
-                'relative whitespace-nowrap rounded-t-lg',
-                isActive
-                  ? 'text-accent'
-                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
-              )}
+              key={row.month}
+              aria-pressed={current === row}
+              aria-label={`${monthLabel(row.month)}, income ${cash(row.income)}, spending ${cash(row.spent)}, savings ${cash(row.net)}`}
+              onClick={() => setChosen(row.month)}
             >
-              <Icon size={16} className={isActive ? 'text-accent' : ''} />
-              {tab.label}
-              {isActive && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent rounded-full" />
-              )}
+              <span
+                className="allocation-bar"
+                style={{
+                  height: (Math.max(row.spent, row.income) / ceiling) * 100 + '%',
+                  background: row.net < 0 ? 'var(--shortfall)' : 'var(--savings)',
+                }}
+              >
+                <span
+                  style={{
+                    height:
+                      (100 * Math.min(row.spent, row.income)) / (Math.max(row.spent, row.income) || 1) + '%',
+                  }}
+                />
+              </span>
+              <span className="month-tick">{monthLabel(row.month, 'MMM')}</span>
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
-
-      {/* Content Sections */}
-      <div className="min-h-[400px]">
-        {activeTab === 'overview' && (
-          <div role="tabpanel" id="dashboard-panel-overview" aria-labelledby="dashboard-tab-overview">
-            <OverviewTab
-              data={data}
-              combinedTrendData={combinedTrendData}
-              formatCurrency={formatCurrency}
-              formatCurrencyCompact={formatCurrencyCompact}
-            />
-          </div>
-        )}
-
-        {activeTab === 'spending' && (
-          <div role="tabpanel" id="dashboard-panel-spending" aria-labelledby="dashboard-tab-spending">
-            <SpendingTab
-              data={data}
-              formatCurrency={formatCurrency}
-              colors={COLORS}
-            />
-          </div>
-        )}
-
-        {activeTab === 'health' && (
-          <div role="tabpanel" id="dashboard-panel-health" aria-labelledby="dashboard-tab-health">
-            <HealthTab
-              data={data}
-              formatCurrency={formatCurrency}
-            />
-          </div>
-        )}
+      <div className="allocation-detail" aria-live="polite">
+        <div className="flex items-center justify-between">
+          <b>{monthLabel(current.month)}</b>
+          <ReportLink to={transactionsLink(current.month, current.month)}>Details</ReportLink>
+        </div>
+        <dl className="grid grid-cols-3 gap-1 mt-2">
+          {(['income', 'spent', 'net'] as const).map((field, i) => (
+            <div key={field}>
+              <dt className="muted text-xs">{['Income', 'Spending', 'Savings'][i]}</dt>
+              <dd className="font-semibold">{cash(current[field])}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
+    </section>
+  );
+};
 
-      <footer className="text-center pt-8 pb-4">
-        <p className="text-xs text-[var(--color-text-muted)] font-medium tracking-widest uppercase">
-          Summary generated {new Date(data.generated_at).toLocaleDateString('en-IE')}
-        </p>
-      </footer>
+const SpendingMix = ({ summary: s, analytics }: { summary: Summary; analytics: string }) => {
+  const cash = useMoney();
+  const groups = topGroups(s.expenses);
+  const link = (g: Group) =>
+    analytics + '&view=categories' + (g.values.length ? '&category=' + encodeURIComponent(g.name) : '');
+  return (
+    <section className="panel">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <h2>Spending mix</h2>
+        <ReportLink to={analytics}>Money flow</ReportLink>
+      </div>
+      {!groups.length ? (
+        <p className="py-12 muted text-center">No expenses in this period.</p>
+      ) : (
+        <div className="mix">
+          <div className="donut">
+            <svg viewBox="0 0 140 140" aria-hidden="true">
+              {groups.map((g, i) => {
+                const share = (g.total / s.spent) * 100;
+                const start = (groups.slice(0, i).reduce((a, b) => a + b.total, 0) / s.spent) * 100;
+                const arc = share - (groups.length === 1 ? 0 : Math.min(0.6, share / 4));
+                return (
+                  <Link key={g.name} to={link(g)} tabIndex={-1}>
+                    <circle
+                      cx={70}
+                      cy={70}
+                      r={59}
+                      pathLength={100}
+                      fill="none"
+                      stroke={g.color}
+                      strokeWidth={18}
+                      strokeDasharray={`${arc} ${100 - arc}`}
+                      strokeDashoffset={-start}
+                    />
+                  </Link>
+                );
+              })}
+            </svg>
+            <small>Spending</small>
+            <b>{cash(s.spent)}</b>
+          </div>
+          <div>
+            {groups.map((g) => (
+              <Link className="mix-entry" key={g.name} to={link(g)}>
+                <Dot color={g.color} />
+                <span>{g.name}</span>
+                <b>{cash(g.total)}</b>
+                <small>{percent(g.total, s.spent)}</small>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+const Breakdown = ({
+  summary: s,
+  category,
+  savings,
+  analytics,
+}: {
+  summary: Summary;
+  category?: string | null;
+  savings: boolean;
+  analytics: string;
+}) => {
+  const cash = useMoney();
+  const selected = s.expenses.find((g) => g.name === category) ?? s.expenses[0];
+  if (!savings && !selected) return <div className="panel muted">No expenses in this period.</div>;
+  const { values, name, color, total } = savings
+    ? { values: s.series.map((row) => row.net), name: 'Net savings', color: 'var(--savings)', total: s.net }
+    : selected;
+  const low = Math.min(0, ...values),
+    high = Math.max(0, ...values);
+  const scale = 74 / (high - low || 1);
+  return (
+    <>
+      {savings ? (
+        <Metrics summary={s} />
+      ) : (
+        <div className="panel">
+          <div className="flex justify-between items-center mb-3">
+            <h2>Spending by category</h2>
+            <small>{cash(s.spent)} total</small>
+          </div>
+          <div className="category-row muted text-xs">
+            <span>Category</span>
+            <span>Share of spending</span>
+            <span>Total</span>
+            <span>Monthly avg.</span>
+          </div>
+          {s.expenses.map((g) => (
+            <Link
+              replace
+              to={analytics + '&view=categories&category=' + encodeURIComponent(g.name)}
+              key={g.name}
+              aria-current={g === selected ? 'true' : undefined}
+              className="category-row"
+            >
+              <span className="flex items-center gap-2">
+                <Dot color={g.color} />
+                {g.name}
+              </span>
+              <span className="track">
+                <span style={{ width: (100 * g.total) / s.spent + '%', background: g.color }} />
+              </span>
+              <b>{cash(g.total)}</b>
+              <span>{cash(g.total / values.length)}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+      <section className="panel mt-4">
+        <div className="flex gap-2 flex-wrap justify-between items-center">
+          <div>
+            <h2>{name}</h2>
+            <small>
+              {cash(total / values.length)} / month
+              {(!savings || s.income > 0) &&
+                ' · ' +
+                  percent(total, savings ? s.income : s.spent) +
+                  (savings ? ' of income' : ' of spending')}
+            </small>
+          </div>
+          {savings ? (
+            <ReportLink to={analytics}>Money flow</ReportLink>
+          ) : (
+            <ReportLink to={transactionsLink(s.start, s.end, name)}>Transactions</ReportLink>
+          )}
+        </div>
+        <div className="category-plot">
+          {s.series.map(({ month }, i) => (
+            <Link
+              key={month}
+              to={transactionsLink(month, month, savings ? undefined : name)}
+              aria-label={name + ' ' + monthLabel(month) + ' ' + cash(values[i])}
+            >
+              <b style={{ bottom: 13 + (Math.max(0, values[i]) - low) * scale + '%' }}>{cash(values[i])}</b>
+              <span
+                className="category-bar"
+                style={{
+                  bottom: 12 + (Math.min(0, values[i]) - low) * scale + '%',
+                  height: Math.abs(values[i]) * scale + '%',
+                  background: values[i] < 0 ? 'var(--shortfall)' : color,
+                }}
+              />
+              <small className="month-tick">{monthLabel(month, 'MMM')}</small>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+};
+
+export const Home = ({ analysis = false }: { analysis?: boolean }) => {
+  const [params, setParams] = useSearchParams();
+  const { report, failed, refresh } = useOverview();
+  const n = [3, 6, 12].find((v) => v === Number(params.get('months'))) ?? 12;
+  const analytics = '/analytics?months=' + n;
+  const view = params.get('view');
+  const tab = view === 'categories' || view === 'savings' ? view : 'flow';
+  const s = report?.months.length ? summarize(report.months.slice(-n)) : null;
+  return (
+    <div className="overview">
+      <div className="page-heading">
+        <div>
+          <h1>{analysis ? 'Analytics' : 'Dashboard'}</h1>
+          {s && (
+            <p className="muted text-sm">
+              {monthLabel(s.start)} – {monthLabel(s.end)} · EUR
+            </p>
+          )}
+        </div>
+        <div className="switcher" role="group" aria-label="Period">
+          {[3, 6, 12].map((m) => (
+            <button
+              key={m}
+              aria-label={m + ' months'}
+              aria-pressed={n === m}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                next.set('months', String(m));
+                setParams(next, { replace: true });
+              }}
+            >
+              {m}M
+            </button>
+          ))}
+        </div>
+      </div>
+      {!s ? (
+        <ReportState failed={failed} retry={refresh} empty={!!report} />
+      ) : analysis ? (
+        <>
+          <nav className="section-tabs" aria-label="Analysis">
+            {['Money flow', 'Categories', 'Savings'].map((name, i) => {
+              const slug = ['flow', 'categories', 'savings'][i];
+              return (
+                <Link
+                  key={slug}
+                  aria-current={tab === slug ? 'page' : undefined}
+                  to={analytics + '&view=' + slug}
+                >
+                  {name}
+                </Link>
+              );
+            })}
+          </nav>
+          {tab === 'flow' ? (
+            <MoneyFlow summary={s} analytics={analytics} />
+          ) : (
+            <Breakdown
+              summary={s}
+              savings={tab === 'savings'}
+              category={params.get('category')}
+              analytics={analytics}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <Metrics summary={s} />
+          <div className="grid md:grid-cols-2 gap-4">
+            <Allocation summary={s} />
+            <SpendingMix summary={s} analytics={analytics} />
+          </div>
+        </>
+      )}
     </div>
   );
 };

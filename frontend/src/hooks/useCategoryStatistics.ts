@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { statisticService } from '../services/statisticService';
 import { CategoryStatistics, TransactionType } from '../types/transaction';
 
@@ -11,7 +11,7 @@ export const useCategoryStatistics = (initialPeriod: StatisticsPeriod = 'monthly
   const [period, setPeriod] = useState<StatisticsPeriod>(initialPeriod);
   const [date, setDate] = useState<string | undefined>(initialDate);
 
-  const fetchCategoryStatistics = async (
+  const fetchCategoryStatistics = useCallback(async (
     fetchPeriod: StatisticsPeriod = period,
     fetchDate?: string
   ) => {
@@ -26,11 +26,11 @@ export const useCategoryStatistics = (initialPeriod: StatisticsPeriod = 'monthly
     } finally {
       setLoading(false);
     }
-  };
+  }, [period]);
 
   useEffect(() => {
     fetchCategoryStatistics(period, date);
-  }, [period, date]);
+  }, [period, date, fetchCategoryStatistics]);
 
   // Helper functions to extract and process the data
   const getExpenseCategories = () => {

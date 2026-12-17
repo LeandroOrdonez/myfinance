@@ -7,6 +7,7 @@ import { Budget } from '../../types/budget';
 import { budgetService } from '../../services/budgetService';
 
 interface BudgetFormDialogProps {
+  targetDate?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Budget being edited; undefined when creating. */
@@ -23,6 +24,7 @@ export const BudgetFormDialog: React.FC<BudgetFormDialogProps> = ({
   budget,
   existingCategories,
   onSaved,
+  targetDate,
 }) => {
   const isEdit = Boolean(budget);
   const [category, setCategory] = useState('');
@@ -33,7 +35,7 @@ export const BudgetFormDialog: React.FC<BudgetFormDialogProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const availableCategories = Object.values(ExpenseCategory).filter(
-    (c) => !existingCategories.includes(c)
+    (c) => c !== ExpenseCategory.INTERNAL_TRANSFER && !existingCategories.includes(c)
   );
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export const BudgetFormDialog: React.FC<BudgetFormDialogProps> = ({
     try {
       setSuggesting(true);
       setError(null);
-      const suggestion = await budgetService.getSuggestion(category);
+      const suggestion = await budgetService.getSuggestion(category, undefined, undefined, targetDate);
       if (suggestion.months_analyzed > 0) {
         setLimitAmount(String(suggestion.suggested_limit));
         setHint(`${suggestion.percentile}th percentile of last ${suggestion.months_analyzed} months`);
@@ -122,9 +124,10 @@ export const BudgetFormDialog: React.FC<BudgetFormDialogProps> = ({
                 Category
               </label>
               <select
+                aria-label="Category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                disabled={isEdit}
+                disabled={isEdit || suggesting}
                 className={clsx(
                   'w-full px-3 py-2 rounded-lg text-sm',
                   'bg-[var(--color-bg-secondary)] border border-[var(--color-border)]',
@@ -155,13 +158,14 @@ export const BudgetFormDialog: React.FC<BudgetFormDialogProps> = ({
               <div className="flex items-center gap-2">
                 <input
                   type="number"
+                  aria-label="Monthly limit (EUR)"
                   min="0"
                   step="0.01"
                   value={limitAmount}
                   onChange={(e) => setLimitAmount(e.target.value)}
                   placeholder="0.00"
                   className={clsx(
-                    'flex-1 px-3 py-2 rounded-lg text-sm',
+                    'min-w-0 flex-1 px-3 py-2 rounded-lg text-sm',
                     'bg-[var(--color-bg-secondary)] border border-[var(--color-border)]',
                     'text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-accent'
                   )}

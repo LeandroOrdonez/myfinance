@@ -96,7 +96,7 @@ export async function fetchProjectionResults(scenarioId: number): Promise<Projec
 }
 
 // Compare multiple scenarios
-export async function compareScenarios(scenarioIds: number[]): Promise<ScenarioComparison> {
+export async function compareScenarios(scenarioIds: number[]): Promise<ScenarioComparison | null> {
   const response = await fetch(`${API_BASE_URL}/projections/scenarios/compare`, {
     method: 'POST',
     headers: {
@@ -104,6 +104,7 @@ export async function compareScenarios(scenarioIds: number[]): Promise<ScenarioC
     },
     body: JSON.stringify(scenarioIds),
   });
+  if (response.status === 409) return null;
   if (!response.ok) {
     throw new Error(`Failed to compare scenarios: ${response.statusText}`);
   }

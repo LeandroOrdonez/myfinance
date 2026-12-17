@@ -21,7 +21,7 @@ export const useProjectionScenarios = () => {
       setSelectedScenarioId(current => data.some(scenario => scenario.id === current) ? current : defaultId);
       // Only set comparison IDs if they're empty
       setComparisonScenarioIds(current => current.length === 0 && defaultId !== null
-        ? [defaultId]
+        ? [defaultId, ...data.map(s => s.id).filter(id => id !== defaultId).slice(0, 2)]
         : current.filter(id => data.some(scenario => scenario.id === id)));
       
       setError(null);

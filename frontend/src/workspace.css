@@ -1,0 +1,604 @@
+.frame {
+  @apply mx-auto w-full max-w-[1240px] px-4 sm:px-7 lg:px-9;
+}
+.app-bar {
+  background: var(--band);
+  border-bottom: 1px solid var(--color-border);
+}
+.app-nav {
+  @apply flex items-center justify-between gap-1 order-last w-full lg:w-auto lg:order-none;
+}
+.app-nav a {
+  @apply flex items-center justify-center flex-1 lg:flex-auto gap-1 rounded-lg text-sm font-semibold py-2 px-2 xl:px-4;
+}
+.app-nav a[aria-current] {
+  background: var(--color-surface);
+  color: var(--action);
+  box-shadow: 0 2px 6px #0f18400a;
+}
+.app-menu {
+  @apply z-50 p-1.5 rounded-xl shadow-lg text-sm min-w-48;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.app-menu [role='menuitem'] {
+  @apply flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer;
+}
+.app-nav a:hover,
+.app-menu [data-highlighted],
+.icon-button:hover,
+.text-action:hover,
+.mix-entry:hover,
+.diagram a:hover,
+.category-row:hover,
+.category-row[aria-current],
+.switcher button[aria-pressed='true'] {
+  color: var(--action);
+  background-color: var(--color-bg-tertiary);
+}
+.switcher button:enabled:not([aria-pressed='true']):hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-secondary);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.icon-button {
+  @apply grid place-items-center rounded-lg w-10 h-10;
+  color: var(--color-text-secondary);
+}
+.frame,
+.app-menu {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.frame h1 {
+  @apply font-semibold leading-tight;
+  font-size: 1.75rem;
+  letter-spacing: -0.035em;
+}
+.frame :focus-visible,
+.app-menu :focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.panel h2 {
+  @apply text-lg font-semibold tracking-tight;
+}
+.panel {
+  @apply min-w-0 p-4 sm:p-5;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.muted,
+.frame small {
+  color: var(--color-text-muted);
+}
+.frame small {
+  font-size: 0.8rem;
+}
+.frame button:disabled,
+.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.page-heading {
+  @apply flex flex-wrap items-center justify-between mb-5 gap-2;
+}
+.primary {
+  @apply inline-flex justify-center items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-accent text-white hover:bg-accent-dark;
+}
+.text-action {
+  @apply inline-flex items-center gap-1.5 py-1.5 px-1 rounded-md text-[13px] font-semibold;
+  color: var(--action);
+}
+.field {
+  @apply px-3 py-2.5 min-h-11 rounded-lg text-sm;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.switcher {
+  @apply inline-flex rounded-lg gap-0.5 p-[3px];
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.switcher button {
+  @apply rounded-md px-3 py-1.5 font-semibold text-[13px];
+  color: var(--color-text-secondary);
+}
+.section-tabs {
+  @apply flex items-center gap-x-6 flex-wrap mb-4;
+  border-bottom: 1px solid var(--color-border);
+}
+.section-tabs a,
+.section-tabs button {
+  @apply py-3 font-semibold text-sm;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary);
+}
+.section-tabs :is([aria-current], [data-state='active'], a:hover, button:hover) {
+  color: var(--action);
+  border-color: var(--action);
+}
+.stat-grid {
+  @apply grid grid-cols-3 gap-3 sm:gap-4 mb-4;
+}
+.stat {
+  @apply flex flex-col gap-1;
+}
+.stat strong {
+  font-size: 1.875rem;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.stat-trend {
+  width: 27%;
+  height: 2.1rem;
+  flex-shrink: 0;
+}
+.plot-key,
+.plot-key span {
+  @apply flex items-center flex-wrap gap-2;
+}
+.plot-key {
+  @apply gap-x-4 text-[13px];
+  color: var(--color-text-muted);
+}
+.allocation-plot {
+  @apply relative flex-1;
+  min-height: 200px;
+  margin: 2rem 0.25rem 3rem 3.25rem;
+}
+.plot-line {
+  @apply absolute w-full;
+  border-top: 1px dashed var(--color-border);
+}
+.plot-line span,
+.month-tick {
+  @apply absolute text-xs;
+  color: var(--color-text-muted);
+}
+.plot-line span {
+  right: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+}
+.allocation-plot button,
+.category-plot a {
+  @apply relative flex justify-center flex-1 min-w-0 items-end rounded-t;
+}
+.allocation-plot button:is(:hover, [aria-pressed='true']),
+.category-plot a:hover {
+  background: color-mix(in srgb, var(--action) 7%, transparent);
+}
+.allocation-plot button:is(:hover, [aria-pressed='true']) .month-tick {
+  color: var(--action);
+  font-weight: 700;
+}
+.allocation-bar {
+  @apply flex flex-col justify-end rounded-t overflow-hidden;
+  width: 55%;
+  max-width: 48px;
+}
+.allocation-bar > span {
+  background: var(--spending);
+}
+.month-tick {
+  bottom: -1.6rem;
+}
+.allocation-detail {
+  @apply pt-3;
+  border-top: 1px solid var(--color-border);
+}
+.donut {
+  @apply relative grid justify-items-center content-center mx-auto my-3;
+  width: 155px;
+  height: 155px;
+}
+.donut svg {
+  @apply absolute inset-0 w-full h-full -rotate-90;
+}
+.donut b {
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+}
+.donut:has(circle:hover) circle:not(:hover) {
+  opacity: 0.42;
+}
+.mix-entry {
+  @apply flex items-center gap-2 text-sm px-1.5 py-2 rounded-md;
+}
+.mix-entry b {
+  margin-left: auto;
+}
+.mix-entry small {
+  @apply w-12 text-right;
+}
+.category-row {
+  @apply grid items-center gap-3 py-2.5 px-2 rounded-md text-right;
+  grid-template-columns: minmax(110px, 1fr) 1.8fr 90px 100px;
+}
+.category-row span:nth-child(-n + 2) {
+  text-align: left;
+}
+.track {
+  @apply block rounded-md overflow-hidden h-3;
+  background: var(--band);
+}
+.track span {
+  @apply block h-full rounded-md;
+}
+.category-plot {
+  @apply flex h-48 mt-6 mb-7;
+}
+.category-plot b {
+  @apply absolute text-xs;
+}
+.category-bar {
+  @apply absolute rounded-t w-2/3 max-w-16;
+}
+.flow-summary {
+  @apply grid grid-cols-3 pb-4;
+  border-bottom: 1px solid var(--color-border);
+}
+.flow-summary div + div {
+  @apply pl-6;
+  border-left: 1px solid var(--color-border);
+}
+.flow-summary dd {
+  @apply font-semibold text-2xl tracking-tight mt-1;
+  overflow-wrap: anywhere;
+}
+.diagram {
+  @apply grid items-stretch gap-4 my-4;
+  grid-template-columns: 17% 1fr 240px;
+  min-height: var(--flow-height);
+}
+.diagram > svg {
+  min-width: 0;
+}
+.diagram {
+  position: relative;
+}
+.diagram > svg {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: var(--flow-height);
+}
+.diagram > div {
+  @apply relative;
+  grid-row: 1;
+  min-height: var(--flow-height);
+}
+.diagram .destinations {
+  grid-column: 3;
+}
+.diagram div a {
+  @apply absolute w-full flex items-center gap-2 px-1 rounded-lg;
+  min-height: 42px;
+  transform: translateY(-50%);
+  line-height: 1.25;
+}
+.diagram path {
+  transition: opacity 0.15s;
+}
+.diagram div a span:not(.flow-tile) {
+  overflow-wrap: anywhere;
+}
+.sources a {
+  flex-wrap: wrap;
+}
+.sources b {
+  width: 100%;
+  font-size: 1.125rem;
+}
+.destinations b {
+  margin-left: auto;
+}
+.flow-tile {
+  @apply w-8 h-8 rounded-lg shrink-0 grid place-items-center;
+}
+.budget-row {
+  @apply grid gap-3 items-center py-4 text-right;
+  grid-template-columns: 1fr 1.35fr 90px 90px 100px 80px;
+  border-top: 1px solid var(--color-border);
+}
+.budget-labels {
+  @apply py-2 text-[13px];
+  color: var(--color-text-muted);
+  border: 0;
+}
+.budget-labels span:nth-child(-n + 2) {
+  text-align: left;
+}
+.budget-gauge small {
+  min-width: 46px;
+}
+.ledger tbody,
+.ledger [role='combobox'] {
+  background: var(--color-surface);
+}
+.ledger thead {
+  background: var(--band);
+}
+.ledger table td,
+.ledger table th {
+  padding: 0.8rem 0.85rem;
+}
+.ledger tr:hover {
+  background: var(--color-bg-secondary);
+}
+.ledger td p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .stat-trend {
+    display: none;
+  }
+  .stat strong {
+    font-size: 1.55rem;
+  }
+  .allocation-plot:has(button:nth-child(12)) button:nth-child(even) .month-tick {
+    display: none;
+  }
+  .diagram {
+    grid-template-columns: 20% 1fr 200px;
+    gap: 8px;
+  }
+  .diagram .flow-arrow {
+    display: none;
+  }
+  .budget-row {
+    grid-template-columns: 1fr 1fr 68px 68px 82px 76px;
+    gap: 6px;
+  }
+  .category-plot:has(:nth-child(12)) b {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .frame h1 {
+    font-size: 1.4rem;
+  }
+  .allocation-plot {
+    min-height: 150px;
+  }
+  .mix {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mix > div:last-child {
+    flex: 1;
+  }
+  .budget-row {
+    grid-template-columns: 1fr auto auto;
+    gap: 5px;
+    padding: 10px 0;
+  }
+  .budget-labels {
+    display: none;
+  }
+  .budget-gauge {
+    grid-column: 1/4;
+    grid-row: 2;
+  }
+  .category-row {
+    grid-template-columns: 1fr 1fr 70px 66px;
+    gap: 7px;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .diagram {
+    grid-template-columns: 1fr 50%;
+    grid-template-rows: auto auto;
+  }
+  .diagram > svg {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .diagram .flow-tile {
+    display: none;
+  }
+  .diagram .sources {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1/3;
+    min-height: 0;
+    gap: 8px;
+  }
+  .diagram .sources a {
+    position: static;
+    transform: none;
+    width: auto;
+    gap: 5px;
+    min-height: 36px;
+    padding: 5px;
+  }
+  .sources b {
+    width: auto;
+    font-size: inherit;
+  }
+  .diagram .destinations {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .diagram div a {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .stat strong {
+    font-size: 1.3rem;
+  }
+  .stat-grid {
+    gap: 8px;
+  }
+  .stat {
+    padding: 12px;
+  }
+  .stat svg {
+    display: none;
+  }
+  .flow-summary dd {
+    font-size: 1.25rem;
+  }
+  .flow-summary div + div {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 639px) {
+  .app-nav a {
+    flex-direction: column;
+    padding: 6px 0;
+    font-size: 11px;
+    min-height: 46px;
+  }
+  .app-nav {
+    gap: 2px;
+  }
+  .app-bar .frame {
+    padding-inline: 10px;
+  }
+  .app-bar .frame > a span {
+    font-size: 17px;
+  }
+  .frame {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .switcher button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .page-heading {
+    margin-bottom: 14px;
+  }
+  .page-heading p {
+    font-size: 12px;
+  }
+  .stat-grid {
+    gap: 6px;
+  }
+  .stat {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+  .stat strong,
+  .flow-summary dd {
+    font-size: 4.7vw;
+  }
+  .stat small {
+    font-size: 10px;
+  }
+  .panel h2 {
+    font-size: 16px;
+  }
+  .mix-entry {
+    font-size: 12px;
+    padding: 6px 0;
+    gap: 5px;
+  }
+  .mix-entry small {
+    display: none;
+  }
+  .donut {
+    width: 104px;
+    height: 104px;
+  }
+  .donut b {
+    font-size: 15px;
+  }
+  .donut small {
+    font-size: 10px;
+  }
+  .category-row {
+    grid-template-columns: 1fr 63px 60px;
+  }
+  .category-row span:nth-child(2) {
+    display: none;
+  }
+  .category-plot:has(:nth-child(6)) b,
+  .category-plot:has(:nth-child(12)) a:nth-child(even) small {
+    display: none;
+  }
+  .section-tabs {
+    column-gap: 15px;
+  }
+  .section-tabs a,
+  .section-tabs button {
+    font-size: 13px;
+  }
+  .flow-summary dt {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .plot-key {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .plot-key span {
+    gap: 4px;
+  }
+  .allocation-detail dd {
+    font-size: 13px;
+  }
+  .allocation-plot {
+    margin-top: 20px;
+    margin-left: 40px;
+  }
+  .budget-row {
+    font-size: 12px;
+  }
+  .budget-row small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 374px) {
+  .app-nav {
+    flex-wrap: wrap;
+  }
+  .app-nav a {
+    flex: 1 0 30%;
+    min-height: 36px;
+  }
+  .app-nav svg {
+    display: none;
+  }
+  .app-bar .frame > a span {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .app-bar .frame > a img {
+    width: 23px;
+  }
+  .mix {
+    display: block;
+  }
+  .diagram {
+    grid-template-columns: 40% 1fr;
+  }
+  .stat strong,
+  .flow-summary dd {
+    font-size: 4.4vw;
+  }
+  .budget-row {
+    grid-template-columns: 1fr auto;
+  }
+  .budget-row > div:last-child {
+    grid-row: 3;
+  }
+  .budget-gauge {
+    grid-column: 1/3;
+  }
+}
+@media (pointer: coarse) {
+  .app-bar button,
+  .mix-entry,
+  .switcher button,
+  .text-action {
+    min-height: 44px;
+  }
+}

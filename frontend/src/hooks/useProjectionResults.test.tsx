@@ -27,9 +27,9 @@ beforeEach(() => {
 test('uses the selected value basis for every summary metric', async () => {
   const { result, rerender } = renderHook(({ real }) => useProjectionResults(1, real), { initialProps: { real: false } });
   await waitFor(() => expect(result.current.projectionData).toEqual(data));
-  expect(result.current.getSummaryData().oneYear).toEqual({ netWorth: 1000, savings: 20, investments: 30 });
+  expect(result.current.getSummaryData(12)).toMatchObject({ netWorth: 1000, savings: 20, investments: 30 });
   rerender({ real: true });
-  expect(result.current.getSummaryData().oneYear).toEqual({ netWorth: 900, savings: 18, investments: 27 });
+  expect(result.current.getSummaryData(12)).toMatchObject({ netWorth: 900, savings: 18, investments: 27 });
 });
 
 test('preserves previous results and exposes a failed calculation without a success timestamp', async () => {
@@ -56,7 +56,7 @@ test('does not describe a short projection as a five-year result', async () => {
   fetchResults.mockResolvedValue({ ...data, dates: data.dates.slice(0, 12) });
   const { result } = renderHook(() => useProjectionResults(1));
   await waitFor(() => expect(result.current.isLoading).toBe(false));
-  expect(result.current.getSummaryData().fiveYears.netWorth).toBeUndefined();
+  expect(result.current.getSummaryData(60).netWorth).toBeUndefined();
 });
 
 test('clears loading when the selected scenario is removed during a request', async () => {

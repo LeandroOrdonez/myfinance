@@ -1,6 +1,7 @@
 import React from 'react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
 import { usePrivacyMode } from '../../../../contexts/PrivacyContext';
+import { formatAxisAmount } from './formatAxisAmount';
 import { formatPrivateAmount } from '../../../../utils/formatPrivateAmount';
 
 interface IncomeExpensesChartProps {
@@ -21,7 +22,7 @@ const IncomeExpensesChart: React.FC<IncomeExpensesChartProps> = ({ data, showRea
 
   if (!data || !data.dates || data.dates.length === 0) {
     return (
-      <div className="w-full h-[400px] flex items-center justify-center border rounded-lg shadow-sm p-4">
+      <div className="w-full h-[240px] sm:h-[285px] flex items-center justify-center border rounded-lg shadow-sm p-4">
         <p className="text-gray-500">No projection data available</p>
       </div>
     );
@@ -39,7 +40,7 @@ const IncomeExpensesChart: React.FC<IncomeExpensesChartProps> = ({ data, showRea
     formatPrivateAmount(
       value,
       privacyMode,
-      (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n)
+      (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n)
     );
 
   // Format date for display
@@ -52,7 +53,7 @@ const IncomeExpensesChart: React.FC<IncomeExpensesChartProps> = ({ data, showRea
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-background border rounded p-2 shadow-md">
+        <div className="bg-[var(--color-surface)] border rounded p-2 shadow-md">
           <p className="font-medium">{formatDate(label)}</p>
           <p className="text-emerald-500">
             Income: {formatCurrency(payload[0].value)}
@@ -74,13 +75,13 @@ const IncomeExpensesChart: React.FC<IncomeExpensesChartProps> = ({ data, showRea
   return (
     <div className="w-full border rounded-lg shadow-sm p-4">
 
-      <div className="h-[400px]">
+      <div className="h-[240px] sm:h-[285px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />
             <XAxis 
               dataKey="date" 
               tickFormatter={formatDate}
@@ -89,14 +90,14 @@ const IncomeExpensesChart: React.FC<IncomeExpensesChartProps> = ({ data, showRea
               minTickGap={30}
             />
             <YAxis 
-              tickFormatter={(value) => formatCurrency(value)}
+              tickFormatter={(value) => formatPrivateAmount(value, privacyMode, formatAxisAmount)}
               tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }}
-              width={80}
+              width={58}
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend />
-            <Bar dataKey="income" name={`Income${valueLabel}`} fill="#10b981" />
-            <Bar dataKey="expenses" name={`Expenses${valueLabel}`} fill="#f43f5e" />
+            <Bar isAnimationActive={false} dataKey="income" name={`Income${valueLabel}`} fill="#485de2" />
+            <Bar isAnimationActive={false} dataKey="expenses" name={`Expenses${valueLabel}`} fill="#e07837" />
           </BarChart>
         </ResponsiveContainer>
       </div>
