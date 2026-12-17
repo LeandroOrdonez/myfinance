@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-17T15:52:48.086Z",
+        "reason": "The approved MyFinance prototype and DESIGN.md specify Inter, Segoe UI, system-ui for compact tabular currency figures. Preserve that local font stack and the reviewed chart label widths without adding a remote font."
+      }
+    ]
+  }
+}
