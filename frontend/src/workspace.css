@@ -233,6 +233,9 @@
 .category-plot {
   @apply flex h-48 mt-6 mb-7;
 }
+.category-plot:has(:nth-child(13)) b {
+  display: none;
+}
 .category-plot b {
   @apply absolute text-xs;
 }

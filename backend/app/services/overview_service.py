@@ -8,7 +8,7 @@ from ..models.transaction import ExpenseCategory, IncomeCategory, Transaction, T
 from ..schemas.overview import MonthlyAmounts, Overview
 
 
-def get_overview(db: Session, through: date | None = None) -> Overview:
+def get_overview(db: Session, through: date | None = None, *, all_history: bool = False) -> Overview:
     """Group EUR ledger entries once, retaining calendar gaps and uncategorized rows."""
     tx = Transaction
     first, last = db.query(
@@ -18,7 +18,9 @@ def get_overview(db: Session, through: date | None = None) -> Overview:
         return Overview(first_date=None, last_date=None, months=[])
 
     end = (through or last).replace(day=1)
-    start = max(first.replace(day=1), end - relativedelta(months=11))
+    start = first.replace(day=1)
+    if not all_history:
+        start = max(start, end - relativedelta(months=11))
     months: dict[str, MonthlyAmounts] = {}
     cursor = start
     while cursor <= end:

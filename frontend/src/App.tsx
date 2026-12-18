@@ -26,29 +26,13 @@ import { ActionHistoryProvider } from './contexts/ActionHistoryContext';
 import { CashFlows } from './components/dashboard/CashFlows';
 import { CategoryAverages } from './components/dashboard/CategoryAverages';
 import PeriodSelector from './components/common/PeriodSelector';
-import { TimePeriod, TransactionType } from './types/transaction';
+import { TransactionType } from './types/transaction';
 
-const PERIOD_TO_SELECTOR: Record<TimePeriod, string> = {
-  [TimePeriod.THREE_MONTHS]: '3m',
-  [TimePeriod.SIX_MONTHS]: '6m',
-  [TimePeriod.YEAR_TO_DATE]: 'ytd',
-  [TimePeriod.ONE_YEAR]: '1y',
-  [TimePeriod.TWO_YEARS]: '2y',
-  [TimePeriod.ALL_TIME]: 'all',
-};
-
-const SELECTOR_TO_PERIOD: Record<string, TimePeriod> = {
-  '3m': TimePeriod.THREE_MONTHS,
-  '6m': TimePeriod.SIX_MONTHS,
-  ytd: TimePeriod.YEAR_TO_DATE,
-  '1y': TimePeriod.ONE_YEAR,
-  '2y': TimePeriod.TWO_YEARS,
-  all: TimePeriod.ALL_TIME,
-};
+import { useReportPeriod } from './hooks/useReportPeriod';
 
 // Keep specialized reports available from the overflow menu.
 const MoreReports = () => {
-  const [period, setPeriod] = useState<TimePeriod>(TimePeriod.ONE_YEAR);
+  const { period, id, selectPeriod } = useReportPeriod();
   const [focusedCategory, setFocusedCategory] = useState<string | null>(null);
   const [focusedType, setFocusedType] = useState<TransactionType>(TransactionType.EXPENSE);
 
@@ -67,8 +51,8 @@ const MoreReports = () => {
           </p>
         </div>
         <PeriodSelector
-          selectedPeriod={PERIOD_TO_SELECTOR[period]}
-          onChange={(p) => setPeriod(SELECTOR_TO_PERIOD[p] ?? TimePeriod.ONE_YEAR)}
+          selectedPeriod={id}
+          onChange={selectPeriod}
           ariaLabel="Analysis period"
         />
       </div>

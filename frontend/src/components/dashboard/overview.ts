@@ -17,7 +17,7 @@ export interface Overview {
   months: Month[];
 }
 
-export function useOverview(through?: string) {
+export function useOverview(through?: string, allHistory = false) {
   const [report, setReport] = useState<Overview>();
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -29,7 +29,7 @@ export function useOverview(through?: string) {
       setReport(undefined);
       try {
         const { data } = await axios.get<Overview>(`${API_BASE_URL}/statistics/monthly-overview`, {
-          params: { through },
+          params: { through, all_history: allHistory },
           signal: controller.signal,
         });
         if (!controller.signal.aborted) setReport(data);
@@ -43,7 +43,7 @@ export function useOverview(through?: string) {
       controller.abort();
       window.removeEventListener('finance-data-updated', refresh);
     };
-  }, [through, revision]);
+  }, [through, allHistory, revision]);
   return { report, failed, refresh: () => setRevision((i) => i + 1) };
 }
 

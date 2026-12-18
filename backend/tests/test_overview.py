@@ -61,6 +61,10 @@ def test_overview_reconciles_categories_dates_and_budget() -> None:
         db.commit()
 
     months = client.get("/statistics/monthly-overview").json()["months"]
+    history = client.get("/statistics/monthly-overview?all_history=true").json()["months"]
+    assert len(history) == 14
+    assert history[0]["month"] == "2024-01-01"
+    assert history[-12:] == months
     assert len(months) == 12
     assert months[0] == {"month": "2024-03-01", "income": {"Salary": 100}, "expenses": {"Groceries": 10}}
     assert months[1]["expenses"] == {}

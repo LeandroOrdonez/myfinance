@@ -1,3 +1,4 @@
+import { useReportPeriodState } from '../hooks/useReportPeriod';
 import { Brand } from '../components/common/Brand';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -46,8 +47,9 @@ async function refreshAfterUpload() {
 
 export const MainLayout = () => {
   const { logout, userName } = useAuth();
-  const { pathname, search } = useLocation();
-  const duration = new URLSearchParams(search).get('months');
+  const { pathname } = useLocation();
+  const reportPeriod = useReportPeriodState();
+  const periodSearch = '?months=' + reportPeriod.months;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -55,7 +57,7 @@ export const MainLayout = () => {
     <>
       <header className="app-bar">
         <div className="frame flex flex-wrap items-center justify-between gap-y-2 py-2.5 lg:py-3">
-          <Link to="/dashboard">
+          <Link to={'/dashboard' + periodSearch}>
             <Brand />
           </Link>
           <nav aria-label="Main" className="app-nav">
@@ -64,7 +66,7 @@ export const MainLayout = () => {
                 key={path}
                 to={{
                   pathname: '/' + path,
-                  search: duration && ['analytics', 'dashboard'].includes(path) ? 'months=' + duration : '',
+                  search: ['analytics', 'dashboard'].includes(path) ? periodSearch : '',
                 }}
               >
                 <Icon size={17} aria-hidden="true" className="sm:hidden" />
@@ -85,7 +87,7 @@ export const MainLayout = () => {
                   <Menu.Label className="text-xs muted max-w-48 truncate px-3 py-2">{userName}</Menu.Label>
                   {tools.map(([to, label, Icon]) => (
                     <Menu.Item key={to} asChild>
-                      <Link to={to}>
+                      <Link to={to === '/reports' ? to + periodSearch : to}>
                         <Icon size={17} />
                         {label}
                       </Link>
@@ -103,7 +105,7 @@ export const MainLayout = () => {
         </div>
       </header>
       <main className="frame pb-10 pt-5 sm:pt-7">
-        <Outlet />
+        <Outlet context={reportPeriod} />
       </main>
     </>
   );

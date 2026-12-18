@@ -100,7 +100,8 @@ Use the broadest corners on panels, then menus, controls and inset selections. R
 ## Components
 
 - **Navigation** keeps Dashboard, Analytics, Transactions, Budgets and Projections visible. Mark the current route with `aria-current`. Underline the active section tab by 2px. Money flow opens first in Analytics.
-- **Period controls** show the selected segment in indigo on a tinted fill. Hovering another enabled segment gives it a neutral fill and a 1px inset border. Carry the selected range between Dashboard and Analytics. Budgets steps one month at a time. Projections measures the forecast horizon in years.
+- **Period controls** show the selected segment in indigo on a tinted fill. Hovering another enabled segment gives it a neutral fill and a 1px inset border. Use the same order on Dashboard, Analytics and More reports (3M, 6M, YTD, 1Y, 2Y, All). Start on 1Y and preserve the selection across all three views. Expose the active button with `aria-pressed`. Let the control wrap below the heading on narrow screens. Budgets steps one month at a time. Projections measures the forecast horizon in years.
+- **Long ranges** keep every month selectable. Reduce the number of axis labels as the series grows to avoid overlap.
 - **Actions and fields** use solid buttons for changes and text links with SVG arrows for report details. Darken primary buttons on hover and tint links. Keep fields at least 44px tall. Show a 2px focus outline with 2px offset and halve disabled button opacity.
 - **Reports** use `Stat`, `ReportLink` and `ReportState` from `ReportUI.tsx`. Show a loading placeholder, import guidance for an empty account or an alert with retry on failure.
 - **Money flow** uses one monetary scale on both sides. Highlight the matching ribbon on hover or label focus. Keep small flows selectable through their labels.

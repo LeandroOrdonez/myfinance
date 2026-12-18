@@ -1,3 +1,4 @@
+import { useReportPeriod } from '../../hooks/useReportPeriod';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, PiggyBank } from 'lucide-react';
@@ -14,6 +15,7 @@ import {
   useMoney,
   useOverview,
 } from './overview';
+import PeriodSelector from '../common/PeriodSelector';
 import { MoneyFlow } from './MoneyFlow';
 
 const Metrics = ({ summary: s }: { summary: Summary }) => {
@@ -92,7 +94,7 @@ const Allocation = ({ summary: s }: { summary: Summary }) => {
           </div>
         ))}
         <div className="absolute inset-0 flex">
-          {s.series.map((row) => (
+          {s.series.map((row, i) => (
             <button
               key={row.month}
               aria-pressed={current === row}
@@ -113,7 +115,9 @@ const Allocation = ({ summary: s }: { summary: Summary }) => {
                   }}
                 />
               </span>
-              <span className="month-tick">{monthLabel(row.month, 'MMM')}</span>
+              {(s.series.length <= 12 || i % Math.ceil(s.series.length / 5) === 0) && (
+                <span className="month-tick">{monthLabel(row.month, 'MMM')}</span>
+              )}
             </button>
           ))}
         </div>
@@ -284,7 +288,9 @@ const Breakdown = ({
                   background: values[i] < 0 ? 'var(--shortfall)' : color,
                 }}
               />
-              <small className="month-tick">{monthLabel(month, 'MMM')}</small>
+              {(s.series.length <= 12 || i % Math.ceil(s.series.length / 5) === 0) && (
+                <small className="month-tick">{monthLabel(month, 'MMM')}</small>
+              )}
             </Link>
           ))}
         </div>
@@ -294,13 +300,17 @@ const Breakdown = ({
 };
 
 export const Home = ({ analysis = false }: { analysis?: boolean }) => {
-  const [params, setParams] = useSearchParams();
-  const { report, failed, refresh } = useOverview();
-  const n = [3, 6, 12].find((v) => v === Number(params.get('months'))) ?? 12;
-  const analytics = '/analytics?months=' + n;
+  const [params] = useSearchParams();
+  const { report, failed, refresh } = useOverview(undefined, true);
+  const { id: period, months: duration, selectPeriod } = useReportPeriod();
+  const analytics = '/analytics?months=' + duration;
   const view = params.get('view');
   const tab = view === 'categories' || view === 'savings' ? view : 'flow';
-  const s = report?.months.length ? summarize(report.months.slice(-n)) : null;
+  const months = report?.months ?? [];
+  const count = period === 'all' ? months.length
+    : period === 'ytd' ? Number(report?.last_date?.slice(5, 7))
+    : Number(duration);
+  const s = months.length ? summarize(months.slice(-count)) : null;
   return (
     <div className="overview">
       <div className="page-heading">
@@ -312,22 +322,12 @@ export const Home = ({ analysis = false }: { analysis?: boolean }) => {
             </p>
           )}
         </div>
-        <div className="switcher" role="group" aria-label="Period">
-          {[3, 6, 12].map((m) => (
-            <button
-              key={m}
-              aria-label={m + ' months'}
-              aria-pressed={n === m}
-              onClick={() => {
-                const next = new URLSearchParams(params);
-                next.set('months', String(m));
-                setParams(next, { replace: true });
-              }}
-            >
-              {m}M
-            </button>
-          ))}
-        </div>
+        <PeriodSelector
+          compact
+          ariaLabel="Period"
+          selectedPeriod={period}
+          onChange={selectPeriod}
+        />
       </div>
       {!s ? (
         <ReportState failed={failed} retry={refresh} empty={!!report} />

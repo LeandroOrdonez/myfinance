@@ -36,11 +36,12 @@ router = APIRouter(
 @router.get("/monthly-overview", response_model=Overview, summary="Monthly EUR cash flow by category")
 def monthly_overview(
     through: date | None = Query(None, description="End month, defaults to the latest EUR transaction"),
+    all_history: bool = Query(False, description="Include all EUR months instead of the latest twelve"),
     db: Session = Depends(get_db),
 ) -> Overview:
-    """Return up to twelve calendar months of income and expenses, excluding transfers."""
+    """Return monthly totals of income and expenses, excluding transfers."""
     try:
-        return get_overview(db, through)
+        return get_overview(db, through, all_history=all_history)
     except Exception as exc:
         logger.exception("Could not load monthly overview")
         raise HTTPException(500, "Could not load monthly overview") from exc
