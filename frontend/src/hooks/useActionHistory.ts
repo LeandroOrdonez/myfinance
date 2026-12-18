@@ -65,12 +65,7 @@ export const useActionHistory = () => {
     transactionType: TransactionType
   ): Promise<boolean> => {
     try {
-      if (!oldCategory) {
-        // Can't restore to undefined category
-        return false;
-      }
-
-      await transactionService.updateCategory(transactionId, oldCategory, transactionType);
+      await transactionService.updateCategory(transactionId, oldCategory || '', transactionType);
       return true;
     } catch (error) {
       console.error('Failed to restore category:', error);

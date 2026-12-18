@@ -44,7 +44,7 @@ test('records a success time only after all calculations and the reload succeed'
   const { result } = renderHook(() => useScenarioComparison(ids));
   await waitFor(() => expect(result.current.comparisonData).toEqual(data));
   await act(async () => { expect(await result.current.calculateAll()).toBe(true); });
-  expect(calculate.mock.calls).toEqual([[1], [2]]);
+  expect(calculate.mock.calls).toEqual([[1, 120], [2, 120]]);
   expect(result.current.calculatedAt).toBeInstanceOf(Date);
   expect(result.current.error).toBeNull();
 });
@@ -56,4 +56,15 @@ test('clears the loading state when every scenario is deselected during a reques
   rerender({ selection: [] });
   expect(result.current.isLoading).toBe(false);
   expect(result.current.comparisonData).toBeNull();
+});
+
+test('waits for explicit calculation when a scenario has no saved results', async () => {
+  compare.mockResolvedValueOnce(null);
+  const {result}=renderHook(()=>useScenarioComparison(ids));
+  await waitFor(()=>expect(result.current.isLoading).toBe(false));
+  expect(result.current.error).toBeNull();
+  expect(calculate).not.toHaveBeenCalled();
+  await act(async()=>{ await result.current.calculateAll(240); });
+  expect(calculate.mock.calls).toEqual([[1,240],[2,240]]);
+  expect(result.current.comparisonData).toEqual(data);
 });

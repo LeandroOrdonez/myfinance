@@ -15,7 +15,7 @@ export const ForecastAssumptions: React.FC<Props> = ({ scenario, provenance, for
   const format = (key: string, value: number | undefined) => value === undefined ? 'Unknown' : key === 'holdings_market_value'
     ? formatCurrency(value) : key === 'emergency_fund_target' ? `${value} months` : `${Number((value * 100).toFixed(3))}%`;
   return (
-    <details className="border-t border-gray-200 dark:border-gray-700 pt-2">
+    <details className="pt-2">
       <summary className="cursor-pointer min-h-11 py-2 text-sm font-medium">Assumptions for {scenario.name}</summary>
       <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 break-words">{scenario.description}</p>
       <table className="w-full table-fixed text-sm text-left">

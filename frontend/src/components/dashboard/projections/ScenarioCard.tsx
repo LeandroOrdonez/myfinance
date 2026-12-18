@@ -1,5 +1,5 @@
 import React from 'react';
-import { Edit, Trash2, RefreshCw } from 'lucide-react';
+import { ArrowRight, Trash2, RefreshCw } from 'lucide-react';
 import { ProjectionScenario } from '../../../types/projections';
 
 interface ScenarioCardProps {
@@ -14,22 +14,76 @@ interface ScenarioCardProps {
   onRecompute: () => void;
 }
 
-export const ScenarioCard: React.FC<ScenarioCardProps> = ({ scenario, busy, isCalculating, isRecomputing, onCalculate, onView, onEdit, onDelete, onRecompute }) => (
-  <article className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 flex flex-col gap-4 min-w-0">
-    <div>
-      <h3 className="text-lg font-medium break-words">{scenario.name}</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-        {scenario.is_default && <span className="text-blue-700 dark:text-blue-300 font-medium mr-2">Default</span>}
-        Created {new Date(scenario.created_at).toLocaleDateString()}
-      </p>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mt-3 break-words">{scenario.description}</p>
-    </div>
-    <div className="flex flex-wrap gap-2 mt-auto">
-      {onView && <button type="button" disabled={busy} onClick={onView} className="min-h-11 px-3 py-2 text-sm text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 rounded-md disabled:opacity-50">View forecast</button>}
-      <button type="button" disabled={busy} onClick={onCalculate} className="min-h-11 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50">{isCalculating ? 'Calculating…' : 'Calculate'}</button>
-      <button type="button" disabled={busy} onClick={onEdit} aria-label={`Edit ${scenario.name}`} className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"><Edit className="h-4 w-4" aria-hidden="true" /></button>
-      <button type="button" disabled={busy || scenario.is_default} onClick={onDelete} aria-label={`Delete ${scenario.name}`} title={scenario.is_default ? 'Default scenarios cannot be deleted' : undefined} className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
-      {scenario.is_base_scenario && <button type="button" disabled={busy} onClick={onRecompute} className="min-h-11 px-3 py-2 flex items-center gap-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md disabled:opacity-50"><RefreshCw className={`h-4 w-4 shrink-0 ${isRecomputing ? 'animate-spin' : ''}`} aria-hidden="true" />{isRecomputing ? 'Refreshing assumptions…' : 'Refresh assumptions from transactions'}</button>}
-    </div>
-  </article>
-);
+export const ScenarioCard: React.FC<ScenarioCardProps> = ({
+  scenario,
+  busy,
+  isCalculating,
+  isRecomputing,
+  onCalculate,
+  onView,
+  onEdit,
+  onDelete,
+  onRecompute,
+}) => {
+  const rates = [
+    ['income_growth_rate', 'Income growth'],
+    ['investment_return_rate', 'Investment return'],
+    ['inflation_rate', 'Inflation'],
+  ]
+    .map(([key, label]) => {
+      const value = scenario.parameters?.find((p) => p.param_name === key)?.param_value;
+      return value == null ? null : label + ' ' + Number((value * 100).toFixed(2)) + '%';
+    })
+    .filter(Boolean);
+  return (
+    <article className="panel flex flex-wrap items-center justify-between gap-3 min-w-0">
+      <div className="flex-1 min-w-[210px]">
+        <h3 className="font-semibold break-words">
+          {scenario.name}
+          {scenario.is_default && <small className="ml-3 font-normal">Default</small>}
+        </h3>
+        <p className="muted text-sm mt-1">{rates.join(' · ')}</p>
+        <details className="text-xs muted mt-2">
+          <summary className="cursor-pointer">Details</summary>
+          <p className="my-2">Created {new Date(scenario.created_at).toLocaleDateString()}</p>
+          <p className="break-words">{scenario.description}</p>
+          {scenario.is_base_scenario && (
+            <button type="button" disabled={busy} onClick={onRecompute} className="text-action gap-2">
+              <RefreshCw size={15} />
+              {isRecomputing ? 'Refreshing…' : 'Refresh assumptions from transactions'}
+            </button>
+          )}
+        </details>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        {onView && (
+          <button type="button" disabled={busy} onClick={onView} className="text-action">
+            View forecast <ArrowRight size={16} aria-hidden />
+          </button>
+        )}
+        <button type="button" disabled={busy} onClick={onCalculate} className="field">
+          {isCalculating ? 'Calculating…' : 'Calculate'}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onEdit}
+          aria-label={`Edit ${scenario.name}`}
+          className="field"
+        >
+          Edit assumptions
+        </button>
+        <button
+          type="button"
+          disabled={busy || scenario.is_default}
+          onClick={onDelete}
+          aria-label={`Delete ${scenario.name}`}
+          title={scenario.is_default ? 'Default scenarios cannot be deleted' : undefined}
+          className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </article>
+  );
+};

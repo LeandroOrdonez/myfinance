@@ -26,7 +26,10 @@ Existing implementation and documentation establish:
 
 - ING and KBC CSV imports, automatic category suggestions, and manual category correction.
 - Searchable, filterable, sortable, paginated transactions with editing and deletion/undo workflows.
-- Dashboard and analytics views for income, expenses, savings, cash flows, and category trends.
+- Dashboard shows income, spending and savings together. Selecting a month reveals details while keeping the full-period totals visible.
+- Analytics opens on Money flow and includes Categories and Savings. More reports offers specialized trends and breakdowns.
+- Dashboard, Analytics and More reports share one period selection across navigation. Choices are 3M, 6M, YTD, 1Y (default), 2Y and All. Budget months and projection horizons remain independent.
+- Dashboard and Analytics summarize EUR activity through the latest EUR transaction month, including calendar gaps and excluding internal transfers. The ledger can include other currencies.
 - Monthly category budgets with suggested limits and actual-spend comparisons.
 - Financial health metrics and recommendations, projection scenarios, and anomalous-transaction review.
 - React/TypeScript frontend, FastAPI backend, and SQLAlchemy/SQLite persistence, with Docker Compose deployment.

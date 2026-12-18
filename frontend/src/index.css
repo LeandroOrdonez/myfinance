@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
-
 /* Tailwind directives - processed by PostCSS */
 /* stylelint-disable at-rule-no-unknown */
 @tailwind base;
@@ -8,22 +6,27 @@
 /* stylelint-enable at-rule-no-unknown */
 
 :root {
-  /* Fintech Design System Variables */
-  --color-bg-primary: #ffffff;
-  --color-bg-secondary: #F8FAFC;
-  --color-bg-tertiary: #F1F5F9;
-  --color-surface: #ffffff;
-  --color-border: #E2E8F0;
-  --color-border-subtle: #F1F5F9;
-
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94A3B8;
-
-  --color-accent: #6366F1;
-  --color-accent-light: #818CF8;
-  --color-accent-dark: #4F46E5;
-
+  --color-bg-primary: #fafbff;
+  --color-bg-secondary: #f3f5fc;
+  --color-bg-tertiary: #e5eaff;
+  --color-surface: #fff;
+  --color-border: #e0e5f1;
+  --color-border-subtle: #edf0f7;
+  --color-text-primary: #191f3d;
+  --color-text-secondary: #535b78;
+  --color-text-muted: #5f6680;
+  --color-accent: #3e53ce;
+  --color-accent-light: #8997ff;
+  --color-accent-dark: #3246b5;
+  --action: #3e53ce;
+  --band: #eef1fc;
+  --income: #485de2;
+  --spending: #e07837;
+  --savings: #149681;
+  --positive: #087563;
+  --shortfall: #b43638;
+  --warning-text: #a25319;
+  --rest: #689897;
   --color-success: #22C55E;
   --color-success-light: #4ADE80;
   --color-danger: #EF4444;
@@ -42,17 +45,24 @@
 }
 
 .dark {
-  --color-bg-primary: #020617;
-  --color-bg-secondary: #0F172A;
-  --color-bg-tertiary: #1E293B;
-  --color-surface: #1E293B;
-  --color-border: #334155;
-  --color-border-subtle: #1E293B;
-
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
-
+  color-scheme: dark;
+  --color-bg-primary: #131523;
+  --color-bg-secondary: #1a1e31;
+  --color-bg-tertiary: #323964;
+  --color-surface: #1d2032;
+  --color-border: #363952;
+  --color-border-subtle: #2b3046;
+  --color-text-primary: #f0f3ff;
+  --color-text-secondary: #c0c6e1;
+  --color-text-muted: #b8bfd8;
+  --action: #a3afff;
+  --band: #1a1e31;
+  --income: #8997ff;
+  --spending: #ffa967;
+  --savings: #59d6c1;
+  --positive: #74dfc9;
+  --shortfall: #ff9e9d;
+  --warning-text: #ffc189;
   --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
   --shadow-card-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
   --shadow-inner-light: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
@@ -64,7 +74,7 @@
 
 @layer base {
   html {
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -205,7 +215,7 @@
 
 /* Focus visible styles */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 

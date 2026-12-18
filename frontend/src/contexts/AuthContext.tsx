@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -23,22 +23,8 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [userName, setUserName] = useState<string | null>(null);
-  
-  // Check if user was previously authenticated and get user name
-  useEffect(() => {
-    const storedAuth = localStorage.getItem('myfinance_auth');
-    const storedName = localStorage.getItem('myfinance_user_name');
-    
-    if (storedAuth) {
-      setIsAuthenticated(JSON.parse(storedAuth));
-    }
-    
-    if (storedName) {
-      setUserName(storedName);
-    }
-  }, []);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('myfinance_auth') === 'true');
+  const [userName, setUserName] = useState(() => localStorage.getItem('myfinance_user_name'));
 
   const login = () => {
     setIsAuthenticated(true);

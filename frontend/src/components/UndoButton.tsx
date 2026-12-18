@@ -39,7 +39,7 @@ export const UndoButton: React.FC<UndoButtonProps> = ({ onUndo, canUndo }) => {
   };
 
   return (
-    <div className="p-4">
+    <div>
       <button
         onClick={handleUndo}
         disabled={!canUndo || isUndoing}

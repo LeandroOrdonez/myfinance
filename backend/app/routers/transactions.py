@@ -214,6 +214,7 @@ def get_transactions(
     sort_direction: str = Query('desc', regex='^(asc|desc)$'),
     search: str = Query(None, description="Search term for description/counterparty"),
     category: str = Query(None, description="Category filter (expense or income)"),
+    currency: str | None = Query(None, description="Limit results to a single currency"),
     start_date: str = Query(None, description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(None, description="End date (YYYY-MM-DD)")
 ):
@@ -235,8 +236,13 @@ def get_transactions(
                     func.lower(Transaction.counterparty_name).ilike(ilike_str)
                 )
             )
-        # Apply category filter
-        if category and category != 'all':
+        if currency:
+            query = query.filter(Transaction.currency == currency)
+        if category == "Uncategorized expenses":
+            query = query.filter(Transaction.transaction_type == TransactionType.EXPENSE, Transaction.expense_category.is_(None))
+        elif category == "Uncategorized income":
+            query = query.filter(Transaction.transaction_type == TransactionType.INCOME, Transaction.income_category.is_(None))
+        elif category and category != 'all':
             # Try to match ExpenseCategory or IncomeCategory enums
             expense_enum = None
             income_enum = None
@@ -256,9 +262,9 @@ def get_transactions(
                     )
                 )
             elif expense_enum:
-                query = query.filter(Transaction.expense_category == expense_enum)
+                query = query.filter(Transaction.transaction_type == TransactionType.EXPENSE, Transaction.expense_category == expense_enum)
             elif income_enum:
-                query = query.filter(Transaction.income_category == income_enum)
+                query = query.filter(Transaction.transaction_type == TransactionType.INCOME, Transaction.income_category == income_enum)
             else:
                 query = query.filter(False)  # No match, return empty
         # Apply date range filter
@@ -281,7 +287,7 @@ def get_transactions(
         else:
             sort_column = getattr(Transaction, db_sort_field).desc()
         
-        query = query.order_by(sort_column)
+        query = query.order_by(sort_column, Transaction.id.desc())
         
         # Get total count before pagination
         total_count = query.count()
@@ -340,13 +346,14 @@ def update_transaction_category(
     transaction_date = transaction.transaction_date
     
     if transaction_type == TransactionType.EXPENSE:
-        transaction.expense_category = ExpenseCategory(category)
+        transaction.expense_category = ExpenseCategory(category) if category else None
         transaction.income_category = None
     else:
-        transaction.income_category = IncomeCategory(category)
+        transaction.income_category = IncomeCategory(category) if category else None
         transaction.expense_category = None
     
     # Update statistics for the affected period
+    db.flush()
     StatisticsService.update_statistics(db, transaction_date)
     
     db.commit()

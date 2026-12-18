@@ -33,8 +33,9 @@ A personal finance manager for tracking, categorizing, and analyzing your financ
 - Learns from manual corrections to improve accuracy
 
 ### Financial Analytics
-- Dashboard showing savings, expenses, and income
-- Interactive charts over time and by category
+- Dashboard with income, spending and savings side by side, a monthly allocation chart and a spending breakdown
+- Analytics with Money flow, Categories and Savings views
+- A shared period selector across Dashboard, Analytics and More reports (3M, 6M, YTD, 1Y, 2Y and All)
 - Monthly and yearly summary views
 - Detailed timeseries data for category-level and expense-type analysis
 - Essential vs. discretionary expense tracking
@@ -157,7 +158,9 @@ npm run start
 
 - Browse the API endpoints via Swagger UI at `/docs`
 - Import transactions using the CSV uploader in the frontend
-- Navigate between the Dashboard and Transactions list
+- Choose a period on Dashboard. The default is one year. Dashboard and Analytics use EUR transactions, exclude internal transfers and count YTD from January through the latest EUR transaction month.
+- Select a month in Income allocation and open Details to review its transactions. The totals above the chart still cover the whole period.
+- Follow Money flow to Analytics or open More options → More reports. Changing the period on any of these pages carries it to the other two. Budgets and Projections have separate time controls.
 
 ### Upload Limits & Guardrails
 

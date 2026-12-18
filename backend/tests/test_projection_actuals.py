@@ -150,3 +150,12 @@ def test_comparison_includes_shared_actual_net_worth_history():
     assert data["actual_net_worth"][-1] == 11000 + 42000.0
     assert data["actual_net_worth"][:-1] == [None] * (ProjectionService.ACTUAL_HISTORY_MONTHS - 1)
     assert data["real_actual_net_worth"][-1] == data["actual_net_worth"][-1]
+
+
+def test_forecast_supports_up_to_twenty_years() -> None:
+    url = f"/projections/scenarios/{_base_scenario_id()}"
+    assert client.post(f"{url}/calculate?time_horizon=240").status_code == 200
+    data = client.get(f"{url}/results").json()
+    assert len(data["dates"]) == 240
+    assert data["dates"][-1] == "2046-09"
+    assert client.post(f"{url}/calculate?time_horizon=241").status_code == 422

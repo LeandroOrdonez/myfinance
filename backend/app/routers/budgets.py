@@ -72,11 +72,12 @@ def get_suggestion(
     category: str = Query(..., description="Expense category to suggest a limit for"),
     percentile: float = Query(DEFAULT_SUGGESTION_PERCENTILE, ge=0, le=100),
     months: int = Query(DEFAULT_LOOKBACK_MONTHS, gt=0, le=36),
+    target_date: date | None = Query(None, description="Last month of spending history"),
     db: Session = Depends(get_db)
 ):
     """Suggest a monthly limit based on a percentile of historical monthly spend."""
     try:
-        return BudgetService.suggest_limit(db, category, percentile, months)
+        return BudgetService.suggest_limit(db, category, percentile, months, target_date)
     except InvalidCategoryError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:

@@ -118,6 +118,7 @@ class BudgetService:
             return target_date
         latest_transaction = (
             db.query(Transaction)
+            .filter(Transaction.currency == "EUR")
             .order_by(Transaction.transaction_date.desc())
             .first()
         )
@@ -130,6 +131,7 @@ class BudgetService:
             db.query(func.sum(func.abs(Transaction.amount)))
             .filter(
                 Transaction.transaction_type == TransactionType.EXPENSE,
+                Transaction.currency == "EUR",
                 Transaction.expense_category == ExpenseCategory(category),
                 extract('year', Transaction.transaction_date) == year,
                 extract('month', Transaction.transaction_date) == month,

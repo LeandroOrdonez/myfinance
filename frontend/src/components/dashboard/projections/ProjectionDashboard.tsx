@@ -6,10 +6,11 @@ import { useProjectionScenarios } from '../../../hooks/useProjectionScenarios';
 import { ProjectionTabs } from './ProjectionTabs';
 
 const ProjectionDashboard: React.FC = () => {
+  const [years, setYears] = useState(10);
   const [activeTab, setActiveTab] = useState('results');
   const [editScenarioId, setEditScenarioId] = useState<number | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
-  
+
   // Use the custom hook for managing projection scenarios
   const {
     scenarios,
@@ -19,12 +20,12 @@ const ProjectionDashboard: React.FC = () => {
     error,
     handleScenarioSelect,
     handleComparisonToggle,
-    refreshScenarios
+    refreshScenarios,
   } = useProjectionScenarios();
-  
+
   // Handle scenario refresh after create/update/delete
   const handleScenariosRefresh = useCallback(() => {
-    setRefreshVersion(version => version + 1);
+    setRefreshVersion((version) => version + 1);
     refreshScenarios();
   }, [refreshScenarios]);
   useEffect(() => {
@@ -36,55 +37,101 @@ const ProjectionDashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 min-w-0">
-      <header>
-        <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Projections</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Explore where your finances could be heading, and how your assumptions change the outlook.</p>
+    <div className="min-w-0">
+      <header className="page-heading">
+        <h1>Projections</h1>
+        {activeTab !== 'scenarios' && (
+          <div role="group" aria-label="Forecast horizon" className="switcher">
+            {[1, 3, 5, 10, 20].map((y) => (
+              <button
+                type="button"
+                aria-label={y === 1 ? '1 year' : y + ' years'}
+                key={y}
+                aria-pressed={years === y}
+                onClick={() => setYears(y)}
+              >
+                {y}Y
+              </button>
+            ))}
+          </div>
+        )}
       </header>
       {error && (
-        <div role="alert" className="p-4 rounded-md bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-200">
+        <div
+          role="alert"
+          className="p-4 rounded-md bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-200"
+        >
           <p>Could not load projection scenarios. Your saved scenarios have not been removed.</p>
-          <button type="button" onClick={refreshScenarios} disabled={isLoading} className="min-h-11 underline underline-offset-4 disabled:opacity-50">Retry loading scenarios</button>
+          <button
+            type="button"
+            onClick={refreshScenarios}
+            disabled={isLoading}
+            className="min-h-11 underline underline-offset-4 disabled:opacity-50"
+          >
+            Retry loading scenarios
+          </button>
         </div>
       )}
-      <ProjectionTabs label="Projections" value={activeTab} onValueChange={setActiveTab} tabs={[
-        { value: 'results', label: 'Forecast', keepMounted: true, content: (
-          <ResultsVisualization
-            scenarios={scenarios}
-            selectedScenarioId={selectedScenarioId}
-            onScenarioSelect={handleScenarioSelect}
-            isLoading={isLoading}
-            refreshVersion={refreshVersion}
-            onCalculated={handleCalculated}
-            onManage={() => setActiveTab('scenarios')}
-            onEdit={scenario => setEditScenarioId(scenario.id)}
-          />
-        ) },
-        { value: 'scenarios', label: 'Scenarios', keepMounted: true, content: (
-          <ScenarioManager
-            scenarios={scenarios}
-            onScenariosChange={handleScenariosRefresh}
-            isLoading={isLoading}
-            editScenarioId={editScenarioId}
-            onEditHandled={() => setEditScenarioId(null)}
-            onViewForecast={(scenarioId, calculated) => {
-              handleScenarioSelect(scenarioId);
-              if (calculated) handleCalculated();
-              setActiveTab('results');
-            }}
-          />
-        ) },
-        { value: 'comparison', label: 'Compare', content: (
-          <ScenarioComparison
-            scenarios={scenarios}
-            selectedScenarioIds={comparisonScenarioIds}
-            onScenarioToggle={handleComparisonToggle}
-            isLoading={isLoading}
-            refreshVersion={refreshVersion}
-            onCalculated={handleCalculated}
-          />
-        ) },
-      ]} />
+      <ProjectionTabs
+        label="Projections"
+        value={activeTab}
+        onValueChange={setActiveTab}
+        tabs={[
+          {
+            value: 'results',
+            label: 'Forecast',
+            keepMounted: true,
+            content: (
+              <ResultsVisualization
+                months={years * 12}
+                scenarios={scenarios}
+                selectedScenarioId={selectedScenarioId}
+                onScenarioSelect={handleScenarioSelect}
+                isLoading={isLoading}
+                refreshVersion={refreshVersion}
+                onCalculated={handleCalculated}
+                onManage={() => setActiveTab('scenarios')}
+                onEdit={(scenario) => setEditScenarioId(scenario.id)}
+              />
+            ),
+          },
+          {
+            value: 'scenarios',
+            label: 'Scenarios',
+            keepMounted: true,
+            content: (
+              <ScenarioManager
+                months={years * 12}
+                scenarios={scenarios}
+                onScenariosChange={handleScenariosRefresh}
+                isLoading={isLoading}
+                editScenarioId={editScenarioId}
+                onEditHandled={() => setEditScenarioId(null)}
+                onViewForecast={(scenarioId, calculated) => {
+                  handleScenarioSelect(scenarioId);
+                  if (calculated) handleCalculated();
+                  setActiveTab('results');
+                }}
+              />
+            ),
+          },
+          {
+            value: 'comparison',
+            label: 'Compare',
+            content: (
+              <ScenarioComparison
+                months={years * 12}
+                scenarios={scenarios}
+                selectedScenarioIds={comparisonScenarioIds}
+                onScenarioToggle={handleComparisonToggle}
+                isLoading={isLoading}
+                refreshVersion={refreshVersion}
+                onCalculated={handleCalculated}
+              />
+            ),
+          },
+        ]}
+      />
     </div>
   );
 };

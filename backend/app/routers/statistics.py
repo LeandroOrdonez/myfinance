@@ -10,6 +10,8 @@ import numpy as np
 from enum import Enum
 
 from ..database import get_db
+from ..schemas.overview import Overview
+from ..services.overview_service import get_overview
 from ..models.transaction import Transaction, TransactionType, ExpenseType
 from ..models.statistics import FinancialStatistics, CategoryStatistics, StatisticsPeriod
 from ..services.statistics_service import StatisticsService
@@ -30,6 +32,20 @@ router = APIRouter(
     prefix="/statistics",
     tags=["statistics"]
 )
+
+@router.get("/monthly-overview", response_model=Overview, summary="Monthly EUR cash flow by category")
+def monthly_overview(
+    through: date | None = Query(None, description="End month, defaults to the latest EUR transaction"),
+    all_history: bool = Query(False, description="Include all EUR months instead of the latest twelve"),
+    db: Session = Depends(get_db),
+) -> Overview:
+    """Return monthly totals of income and expenses, excluding transfers."""
+    try:
+        return get_overview(db, through, all_history=all_history)
+    except Exception as exc:
+        logger.exception("Could not load monthly overview")
+        raise HTTPException(500, "Could not load monthly overview") from exc
+
 
 @router.get("/by-expense-type")
 def get_expense_type_statistics(

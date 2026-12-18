@@ -7,7 +7,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
+        sans: ['system-ui', 'sans-serif'],
       },
       colors: {
         // Custom fintech palette
@@ -47,8 +47,8 @@ module.exports = {
           glow: 'rgba(59, 130, 246, 0.3)',
         },
         accent: {
-          DEFAULT: '#6366F1',
-          dark: '#4F46E5',
+          DEFAULT: '#3e53ce',
+          dark: '#3246b5',
           light: '#818CF8',
         },
       },
@@ -89,4 +89,3 @@ module.exports = {
   },
   plugins: [],
 }
-

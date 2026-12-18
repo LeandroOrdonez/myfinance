@@ -46,7 +46,7 @@ export const HoldingsValueEditor: React.FC<HoldingsValueEditorProps> = ({ value,
   };
 
   return (
-    <section className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 space-y-3" aria-labelledby="holdings-heading">
+    <section className="panel space-y-3" aria-labelledby="holdings-heading">
       <div>
         <h3 id="holdings-heading" className="font-medium">Investment holdings</h3>
         <p id="holdings-help" className="text-sm text-gray-600 dark:text-gray-400 mt-1">Current market value of your investments, shared by all scenarios. Recalculate forecasts after applying changes.</p>
@@ -62,7 +62,7 @@ export const HoldingsValueEditor: React.FC<HoldingsValueEditorProps> = ({ value,
             <label htmlFor="holdings-market-value" className="block text-sm font-medium">Holdings market value (€)</label>
             <input id="holdings-market-value" aria-describedby="holdings-help" aria-invalid={Boolean(error)} type="number" required min="0" max="1000000000000" step="0.01" value={holdingsValue} disabled={isSavingHoldings || disabled} onChange={e => { setHoldingsValue(e.target.value); setSaved(false); setError(null); }} className="w-44 max-w-full min-h-11 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 dark:bg-gray-700" />
           </div>
-          <button type="submit" disabled={isSavingHoldings || disabled} className="min-h-11 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50">{isSavingHoldings ? 'Applying…' : 'Apply to all scenarios'}</button>
+          <button type="submit" disabled={isSavingHoldings || disabled} className="primary">{isSavingHoldings ? 'Applying…' : 'Apply to all scenarios'}</button>
           {privacyMode && <button type="button" disabled={isSavingHoldings} onClick={() => { setIsEditing(false); setHoldingsValue(String(value)); setError(null); }} className="min-h-11 px-3 py-2 text-sm underline underline-offset-4">Cancel and hide</button>}
         </form>
       )}

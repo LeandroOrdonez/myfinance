@@ -1,240 +1,153 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  Transaction, 
-  ExpenseCategory, 
-  IncomeCategory, 
-  TransactionType,
-  CategoryStatistics,
-  SortParams,
-  ActionType,
-} from '../types/transaction';
 import { transactionService } from '../services/transactionService';
+import {
+  ActionType,
+  SortParams,
+  TransactionType,
+  ExpenseCategory,
+  IncomeCategory,
+} from '../types/transaction';
 import { useActionHistoryContext } from '../contexts/ActionHistoryContext';
-import { statisticService } from '../services/statisticService';
 
+export interface Filters {
+  category: string;
+  start: string;
+  end: string;
+}
 export const useTransactions = () => {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [statistics, setStatistics] = useState<CategoryStatistics[]>([]);
+  const { addAction, canUndo, undoLastAction } = useActionHistoryContext();
+  const [params, setParams] = useSearchParams();
+  const filters = {
+    category: params.get('category') || '',
+    start: params.get('start') || '',
+    end: params.get('end') || '',
+  };
+  const { category, start, end } = filters;
+  const currency = params.get('currency') || '';
+  const [page, setPage] = useState(1);
+  const [sort, setOrder] = useState<SortParams>({ field: 'date', direction: 'desc' });
+  const [rows, setRows] = useState<Awaited<ReturnType<typeof transactionService.getTransactions>>>();
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { addAction, undoLastAction, canUndo } = useActionHistoryContext();
-
-  // Filter states
-  const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory | IncomeCategory | 'all'>('all');
-  const [dateRange, setDateRange] = useState<{ start: string; end: string }>({ start: '', end: '' });
-
-  // Apply ?category=<value> deep links (e.g. from the dashboard), then clear
-  // the param so the URL doesn't fight later manual filter changes.
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [term, setTerm] = useState('');
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision((i) => i + 1);
   useEffect(() => {
-    const cat = searchParams.get('category');
-    if (!cat) return;
-    setCategoryFilter(cat as ExpenseCategory | IncomeCategory);
-    setCurrentPage(1);
-    setSearchParams({}, { replace: true });
-  }, [searchParams, setSearchParams]);
-
-  // Debounce for filters
-  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
+    const timer = setTimeout(() => {
+      setTerm(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
   useEffect(() => {
-    const handler = setTimeout(() => setDebouncedSearch(searchTerm), 400);
-    return () => clearTimeout(handler);
-  }, [searchTerm]);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalTransactions, setTotalTransactions] = useState(0);
-  const PAGE_SIZE = 15;
-
-  const [sortParams, setSortParams] = useState<SortParams>({
-    field: 'date',
-    direction: 'desc'
-  });
-
-const fetchData = async (filtersOverride?: {
-  search?: string;
-  category?: string;
-  start_date?: string;
-  end_date?: string;
-}) => {
-  setLoading(true);
-  try {
-    const filters = filtersOverride || {
-      search: debouncedSearch || undefined,
-      category: categoryFilter !== 'all' ? categoryFilter : undefined,
-      start_date: dateRange.start ? dateRange.start : undefined,
-      end_date: dateRange.end ? dateRange.end : undefined,
+    window.addEventListener('finance-data-updated', refresh);
+    return () => window.removeEventListener('finance-data-updated', refresh);
+  }, []);
+  useEffect(() => {
+    let stale = false;
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        const result = await transactionService.getTransactions(page, 15, sort, {
+          search: term || undefined,
+          category: category || undefined,
+          currency: currency || undefined,
+          start_date: start || undefined,
+          end_date: end || undefined,
+        });
+        if (stale) return;
+        if (page > Math.max(1, result.total_pages)) setPage(Math.max(1, result.total_pages));
+        else setRows(result);
+      } catch {
+        if (!stale) {
+          setRows(undefined);
+          setError('Could not load transactions.');
+        }
+      } finally {
+        if (!stale) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      stale = true;
     };
-    const transactionsResponse = await transactionService.getTransactions(
-      currentPage,
-      PAGE_SIZE,
-      sortParams,
-      filters
-    );
-    setTransactions(transactionsResponse.items);
-    setTotalTransactions(transactionsResponse.total);
-    setTotalPages(transactionsResponse.total_pages);
-    setError(null);
-  } catch (err) {
-    setError('Failed to fetch data');
-    console.error(err);
-  } finally {
-    setLoading(false);
-  }
-};
+  }, [revision, term, category, currency, start, end, sort, page]);
 
-  const handleCategoryUpdate = async (
-    transactionId: number,
-    category: ExpenseCategory | IncomeCategory,
-    transactionType: TransactionType
+  const change = (key: keyof Filters, value: string) => {
+    const updated = new URLSearchParams(params);
+    if (value) updated.set(key, value);
+    else updated.delete(key);
+    setPage(1);
+    setParams(updated, { replace: true });
+  };
+  const clear = () => {
+    setSearch('');
+    setTerm('');
+    setParams({}, { replace: true });
+    setPage(1);
+  };
+  const setSort = (next: SortParams) => {
+    setOrder(next);
+    setPage(1);
+  };
+  const updateCategory = async (
+    id: number,
+    next: ExpenseCategory | IncomeCategory,
+    type: TransactionType
   ) => {
+    const row = rows?.items.find((t) => t.id === id);
+    if (!row) return;
     try {
-      const transaction = transactions.find(t => t.id === transactionId);
-      if (!transaction) return;
-
-      const oldCategory = transactionType === TransactionType.EXPENSE 
-        ? transaction.expense_category 
-        : transaction.income_category;
-
-      // Record this action for potential undo
+      await transactionService.updateCategory(id, next, type);
       addAction({
         type: ActionType.UPDATE_CATEGORY,
-        transactionId,
-        oldCategory,
-        newCategory: category,
-        transactionType
+        transactionId: id,
+        transactionType: type,
+        oldCategory: row.expense_category ?? row.income_category,
+        newCategory: next,
       });
-
-      const updatedTransaction = await transactionService.updateCategory(
-        transactionId, 
-        category, 
-        transactionType
-      );
-
-      // Update local transactions
-      setTransactions(prevTransactions =>
-        prevTransactions.map(t =>
-          t.id === transactionId ? updatedTransaction : t
-        )
-      );
-      
-      // Refresh financial statistics
-      await statisticService.getStatisticsOverview();
-    } catch (error) {
-      console.error('Failed to update category:', error);
+      refresh();
+    } catch {
+      setError('Could not update the category.');
     }
   };
-
-  const handleDeleteTransaction = async (transactionId: number) => {
+  const remove = async (id: number) => {
+    const transaction = rows?.items.find((t) => t.id === id);
+    if (!transaction) return;
     try {
-      // Find transaction before deleting
-      const transaction = transactions.find(t => t.id === transactionId);
-      if (!transaction) return;
-      
-      // Record this action for potential undo
-      addAction({
-        type: ActionType.DELETE_TRANSACTION,
-        transaction: transaction
-      });
-      
-      await transactionService.deleteTransaction(transactionId);
-      
-      // Update local statistics before refetching
-      const category = transaction.transaction_type === TransactionType.EXPENSE 
-        ? transaction.expense_category 
-        : transaction.income_category;
-
-      setStatistics(prevStats => {
-        const newStats = [...prevStats];
-        const amount = Math.abs(transaction.amount);
-
-        const statIndex = newStats.findIndex(
-          stat => stat.category === category && 
-                 stat.transaction_type === transaction.transaction_type
-        );
-
-        if (statIndex !== -1) {
-          const stat = newStats[statIndex];
-          if (stat.transaction_count === 1) {
-            // Remove the category if this was the last transaction
-            newStats.splice(statIndex, 1);
-          } else {
-            // Update the category stats
-            newStats[statIndex] = {
-              ...stat,
-              total_amount: stat.total_amount - amount,
-              transaction_count: stat.transaction_count - 1
-            };
-          }
-        }
-
-        return newStats;
-      });
-      
-      // Instead of just removing the transaction from local state,
-      // refetch the current page data to avoid empty table rows
-      await fetchData();
-    } catch (error) {
-      console.error('Failed to delete transaction:', error);
+      await transactionService.deleteTransaction(id);
+      addAction({ type: ActionType.DELETE_TRANSACTION, transaction });
+      refresh();
+    } catch {
+      setError('Could not delete the transaction.');
     }
   };
-
-  // Fetch when filters or pagination change
-  useEffect(() => {
-    fetchData();
-
-    const handleDataUpdate = () => {
-      fetchData();
-    };
-
-    window.addEventListener('finance-data-updated', handleDataUpdate);
-    return () => {
-      window.removeEventListener('finance-data-updated', handleDataUpdate);
-    };
-    // eslint-disable-next-line
-  }, [currentPage, sortParams, debouncedSearch, categoryFilter, dateRange]);
-
-  const handleUndo = async () => {
-    const success = await undoLastAction();
-    if (success) {
-      // Refresh data after successful undo
-      await fetchData();
-    }
-    return success;
+  const undo = async () => {
+    const ok = await undoLastAction();
+    if (ok) refresh();
+    return ok;
   };
-
-  // Handler to clear all filters
-  const clearFilters = () => {
-    setSearchTerm('');
-    setCategoryFilter('all');
-    setDateRange({ start: '', end: '' });
-    setCurrentPage(1);
-  };
-
   return {
-    transactions,
-    statistics,
+    rows,
+    search,
+    setSearch,
+    filters,
+    currency,
+    change,
+    clear,
+    page,
+    setPage,
+    sort,
+    setSort,
     loading,
     error,
-    currentPage,
-    totalPages,
-    totalTransactions,
-    setCurrentPage,
-    refreshData: fetchData,
-    setSearchTerm,
-    setCategoryFilter,
-    setDateRange,
-    clearFilters,
-    searchTerm,
-    categoryFilter,
-    dateRange,
-    handleCategoryUpdate,
-    handleDeleteTransaction,
-    handleUndo,
+    refresh,
+    updateCategory,
+    remove,
     canUndo,
-    sortParams,
-    setSortParams,
+    undo,
   };
 };

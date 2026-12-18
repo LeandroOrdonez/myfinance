@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { AlertTriangle, Eye, Check, X, Clock, TrendingUp, Shield, Filter, RefreshCw, User, Store } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { AlertTriangle, Eye, Check, X, Clock, TrendingUp, Shield, RefreshCw, User, Store } from 'lucide-react';
 import { anomalyService, Anomaly, AnomalyPage } from '../../../services/anomalyService';
 import { Pagination } from '../../common/Pagination';
 import { usePrivacyMode } from '../../../contexts/PrivacyContext';
@@ -23,11 +23,7 @@ export const AnomalyList: React.FC<AnomalyListProps> = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [reviewNotes, setReviewNotes] = useState('');
 
-  useEffect(() => {
-    loadAnomalies();
-  }, [currentPage, filters]);
-
-  const loadAnomalies = async () => {
+  const loadAnomalies = useCallback(async () => {
     try {
       setIsLoading(true);
       const data = await anomalyService.getAnomalies(currentPage, 20, filters);
@@ -39,7 +35,11 @@ export const AnomalyList: React.FC<AnomalyListProps> = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [currentPage, filters]);
+
+  useEffect(() => {
+    loadAnomalies();
+  }, [loadAnomalies]);
 
   const handleStatusUpdate = async (anomalyId: number, status: string) => {
     try {

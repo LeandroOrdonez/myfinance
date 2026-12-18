@@ -8,17 +8,16 @@ import { FinancialOverview } from './components/dashboard/FinancialOverview';
 import { FinancialTrends } from './components/dashboard/FinancialTrends';
 import { CategoryBreakdown } from './components/dashboard/CategoryBreakdown';
 import { MonthlyHeatmap } from './components/dashboard/MonthlyHeatmap';
-// import WeekdayDistribution from './components/dashboard/WeekdayDistribution';
 import FinancialHealth from './components/dashboard/FinancialHealth';
 import ProjectionDashboard from './components/dashboard/projections/ProjectionDashboard';
 import { AnomalyDashboard } from './components/dashboard/anomalies/AnomalyDashboard';
 import { AnomalyList } from './components/dashboard/anomalies/AnomalyList';
 import { Budgets } from './components/dashboard/Budgets';
-import { Loading } from './components/common/Loading';
+import { UndoButton } from './components/UndoButton';
 import { CategoryTimeseriesChart } from './components/dashboard/CategoryTimeseriesChart';
 import { ExpenseTypeTimeseriesChart } from './components/dashboard/ExpenseTypeTimeseriesChart';
 import { useTransactions } from './hooks/useTransactions';
-import { statisticService } from './services/statisticService';
+
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { AuthWrapper } from './components/auth/AuthWrapper';
@@ -27,29 +26,13 @@ import { ActionHistoryProvider } from './contexts/ActionHistoryContext';
 import { CashFlows } from './components/dashboard/CashFlows';
 import { CategoryAverages } from './components/dashboard/CategoryAverages';
 import PeriodSelector from './components/common/PeriodSelector';
-import { TimePeriod, TransactionType } from './types/transaction';
+import { TransactionType } from './types/transaction';
 
-const PERIOD_TO_SELECTOR: Record<TimePeriod, string> = {
-  [TimePeriod.THREE_MONTHS]: '3m',
-  [TimePeriod.SIX_MONTHS]: '6m',
-  [TimePeriod.YEAR_TO_DATE]: 'ytd',
-  [TimePeriod.ONE_YEAR]: '1y',
-  [TimePeriod.TWO_YEARS]: '2y',
-  [TimePeriod.ALL_TIME]: 'all',
-};
+import { useReportPeriod } from './hooks/useReportPeriod';
 
-const SELECTOR_TO_PERIOD: Record<string, TimePeriod> = {
-  '3m': TimePeriod.THREE_MONTHS,
-  '6m': TimePeriod.SIX_MONTHS,
-  'ytd': TimePeriod.YEAR_TO_DATE,
-  '1y': TimePeriod.ONE_YEAR,
-  '2y': TimePeriod.TWO_YEARS,
-  'all': TimePeriod.ALL_TIME,
-};
-
-// Analytics Dashboard Component
-const AnalyticsDashboard = () => {
-  const [period, setPeriod] = useState<TimePeriod>(TimePeriod.ONE_YEAR);
+// Keep specialized reports available from the overflow menu.
+const MoreReports = () => {
+  const { period, id, selectPeriod } = useReportPeriod();
   const [focusedCategory, setFocusedCategory] = useState<string | null>(null);
   const [focusedType, setFocusedType] = useState<TransactionType>(TransactionType.EXPENSE);
 
@@ -60,16 +43,16 @@ const AnalyticsDashboard = () => {
 
   return (
     <div className="space-y-6 mt-4">
-      <div className="sticky top-[76px] z-10 -mx-1 px-1 py-3 -mt-4 bg-[var(--color-bg-primary)] flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-10 -mx-1 px-1 py-3 -mt-4 bg-[var(--color-bg-primary)] flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Analytics</h1>
+          <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">More reports</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Trends and breakdowns across your finances
           </p>
         </div>
         <PeriodSelector
-          selectedPeriod={PERIOD_TO_SELECTOR[period]}
-          onChange={(p) => setPeriod(SELECTOR_TO_PERIOD[p] ?? TimePeriod.ONE_YEAR)}
+          selectedPeriod={id}
+          onChange={selectPeriod}
           ariaLabel="Analysis period"
         />
       </div>
@@ -96,163 +79,102 @@ const AnalyticsDashboard = () => {
   );
 };
 
-// Transactions Component
 const TransactionsView = () => {
   const {
-    transactions,
-    loading,
     error,
-    setSearchTerm,
-    setCategoryFilter,
-    setDateRange,
-    clearFilters,
-    searchTerm,
-    categoryFilter,
-    dateRange,
-    handleCategoryUpdate,
-    handleDeleteTransaction,
-    currentPage,
-    totalPages,
-    totalTransactions,
-    setCurrentPage,
-    sortParams,
-    setSortParams,
-    refreshData,
+    loading,
+    rows,
+    search,
+    setSearch,
+    filters,
+    change,
+    clear,
+    refresh,
+    page,
+    sort,
+    setSort,
+    setPage,
+    updateCategory,
+    remove,
+    canUndo,
+    undo,
+    currency,
   } = useTransactions();
-
-  if (loading) return <Loading variant="progress" size="large" />;
-  if (error) return (
-    <div className="mt-4 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-900/10 p-6 text-center">
-      <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-      <button
-        onClick={() => refreshData()}
-        className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:focus:ring-offset-gray-800"
-      >
-        Try again
-      </button>
-    </div>
-  );
-
   return (
-    <div className="mt-4">
-      <TransactionFilters
-        searchTerm={searchTerm}
-        categoryFilter={categoryFilter}
-        dateRange={dateRange}
-        onSearchChange={setSearchTerm}
-        onCategoryFilter={setCategoryFilter}
-        onDateRangeChange={setDateRange}
-        onClearFilters={clearFilters}
-      />
-      <div className="mt-6">
-        <TransactionList 
-          transactions={transactions}
-          totalTransactions={totalTransactions}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          sortParams={sortParams}
-          onSortChange={setSortParams}
-          onTransactionUpdate={handleCategoryUpdate}
-          onTransactionDelete={handleDeleteTransaction}
-        />
+    <section className="ledger">
+      <div className="page-heading">
+        <h1>Transactions</h1>
+        {canUndo && <UndoButton onUndo={undo} canUndo={canUndo} />}
       </div>
-    </div>
+      <div className="panel">
+        <TransactionFilters
+          search={search}
+          setSearch={setSearch}
+          filters={filters}
+          change={change}
+          clear={clear}
+          currency={currency}
+        />
+        {error && (
+          <div role="alert" className="py-4">
+            {error}{' '}
+            <button className="text-action" onClick={refresh}>
+              Refresh
+            </button>
+          </div>
+        )}
+        <div aria-busy={loading}>
+          {rows ? (
+            <TransactionList
+              transactions={rows.items}
+              totalTransactions={rows.total}
+              currentPage={page}
+              totalPages={rows.total_pages}
+              onPageChange={setPage}
+              sortParams={sort}
+              onSortChange={setSort}
+              onTransactionUpdate={updateCategory}
+              onTransactionDelete={remove}
+            />
+          ) : (
+            loading && <p role="status">Loading transactions…</p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 };
 
-function App() {
-  const handleUploadSuccess = async () => {
-    try {
-      await statisticService.initializeStatistics();
-      // Dispatch global event to refresh components using useSummary or other shared data
-      window.dispatchEvent(new CustomEvent('finance-data-updated'));
-    } catch (error) {
-      console.error('Failed to initialize statistics:', error);
-    }
-  };
-
+export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <PrivacyProvider>
           <AuthWrapper>
             <ActionHistoryProvider>
-            <BrowserRouter>
-            <Routes>
-            <Route 
-              path="/" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <Home />
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/dashboard" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <Home />
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/analytics" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <AnalyticsDashboard />
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/transactions" 
-              element={
-                <MainLayout 
-                  onUploadSuccess={handleUploadSuccess}
-                  showUndoButton={true}
-                >
-                  <TransactionsView />
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/financial-health" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <FinancialHealth />
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/projections" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <ProjectionDashboard />
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/anomalies" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <div className="space-y-6">
-                    <AnomalyDashboard />
-                    <AnomalyList />
-                  </div>
-                </MainLayout>
-              } 
-            />
-            <Route 
-              path="/budgets" 
-              element={
-                <MainLayout onUploadSuccess={handleUploadSuccess}>
-                  <Budgets />
-                </MainLayout>
-              } 
-            />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-            </BrowserRouter>
+              <BrowserRouter>
+                <Routes>
+                  <Route element={<MainLayout />}>
+                    <Route path="/dashboard" element={<Home />} />
+                    <Route path="/analytics" element={<Home analysis />} />
+                    <Route path="/transactions" element={<TransactionsView />} />
+                    <Route path="/budgets" element={<Budgets />} />
+                    <Route path="/projections" element={<ProjectionDashboard />} />
+                    <Route path="/reports" element={<MoreReports />} />
+                    <Route path="/financial-health" element={<FinancialHealth />} />
+                    <Route
+                      path="/anomalies"
+                      element={
+                        <div className="space-y-6">
+                          <AnomalyDashboard />
+                          <AnomalyList />
+                        </div>
+                      }
+                    />
+                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                  </Route>
+                </Routes>
+              </BrowserRouter>
             </ActionHistoryProvider>
           </AuthWrapper>
         </PrivacyProvider>

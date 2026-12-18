@@ -497,8 +497,8 @@ class ProjectionService:
                 bounds = PARAMETER_BOUNDS.get(name)
                 if not math.isfinite(value) or (bounds and not bounds["min"] <= value <= bounds["max"]):
                     raise ValueError(f"Invalid projection assumption: {name}")
-            if not 1 <= time_horizon <= 180:
-                raise ValueError("Projection horizon must be between 1 and 180 months")
+            if not 1 <= time_horizon <= 240:
+                raise ValueError("Projection horizon must be between 1 and 240 months")
             input_version = source_version(db)
             
             # Clear existing projection results for this scenario

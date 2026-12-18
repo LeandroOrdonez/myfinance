@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Transaction, TransactionType, ExpenseCategory, IncomeCategory, SortParams } from '../types/transaction';
+import {
+  Transaction,
+  TransactionType,
+  ExpenseCategory,
+  IncomeCategory,
+  SortParams,
+} from '../types/transaction';
 import { format } from 'date-fns';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
@@ -26,15 +32,12 @@ interface TransactionListProps {
 }
 
 type SortField = 'date' | 'description' | 'amount';
-type SortDirection = 'asc' | 'desc';
 
 const formatAmount = (transaction: Transaction, privacyMode: boolean) => {
-  const formatted = formatPrivateAmount(
-    Math.abs(transaction.amount),
-    privacyMode,
-    (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n)
+  const formatted = formatPrivateAmount(Math.abs(transaction.amount), privacyMode, (n) =>
+    new Intl.NumberFormat('en-IE', { style: 'currency', currency: transaction.currency }).format(n)
   );
-  return `${transaction.transaction_type === TransactionType.INCOME ? '+' : '-'}${formatted}`;
+  return `${transaction.amount >= 0 ? '+' : '−'}${formatted}`;
 };
 
 const TransactionDescription: React.FC<{ transaction: Transaction }> = ({ transaction }) => (
@@ -43,7 +46,10 @@ const TransactionDescription: React.FC<{ transaction: Transaction }> = ({ transa
       {transaction.counterparty_name || transaction.description}
     </p>
     {transaction.counterparty_name && (
-      <p className="mt-0.5 text-gray-500 dark:text-gray-400 text-[11px] leading-4 line-clamp-2" title={transaction.description}>
+      <p
+        className="mt-0.5 text-gray-500 dark:text-gray-400 text-[11px] leading-4 line-clamp-2"
+        title={transaction.description}
+      >
         {transaction.description}
       </p>
     )}
@@ -80,12 +86,12 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     if (field === sortParams.field) {
       onSortChange({
         field,
-        direction: sortParams.direction === 'asc' ? 'desc' : 'asc'
+        direction: sortParams.direction === 'asc' ? 'desc' : 'asc',
       });
     } else {
       onSortChange({
         field,
-        direction: 'asc'
+        direction: 'asc',
       });
     }
   };
@@ -94,17 +100,17 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     if (field !== sortParams.field) {
       return <ChevronsUpDown className="w-3.5 h-3.5 opacity-40" aria-hidden="true" />;
     }
-    return sortParams.direction === 'asc' ? 
-      <ChevronUp className="w-4 h-4" aria-hidden="true" /> : 
-      <ChevronDown className="w-4 h-4" aria-hidden="true" />;
+    return sortParams.direction === 'asc' ? (
+      <ChevronUp className="w-4 h-4" aria-hidden="true" />
+    ) : (
+      <ChevronDown className="w-4 h-4" aria-hidden="true" />
+    );
   };
 
   const TableHeader = ({ field, label }: { field: SortField; label: string }) => (
     <th
       aria-sort={
-        field === sortParams.field
-          ? (sortParams.direction === 'asc' ? 'ascending' : 'descending')
-          : 'none'
+        field === sortParams.field ? (sortParams.direction === 'asc' ? 'ascending' : 'descending') : 'none'
       }
       className="px-6 py-3 text-left"
     >
@@ -120,8 +126,8 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
   const amountClass = (transaction: Transaction) =>
     transaction.transaction_type === TransactionType.INCOME
-      ? 'text-green-600 dark:text-green-400'
-      : 'text-red-600 dark:text-red-400';
+      ? 'text-[var(--positive)]'
+      : 'text-[var(--color-text-primary)]';
 
   const DeleteButton = ({ transaction }: { transaction: Transaction }) => (
     <button
@@ -135,7 +141,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-500 dark:text-gray-400">
+      <p className="text-sm muted">
         {totalTransactions} {totalTransactions === 1 ? 'transaction' : 'transactions'}
       </p>
 
@@ -155,7 +161,9 @@ export const TransactionList: React.FC<TransactionListProps> = ({
               <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                 {format(new Date(transaction.transaction_date), 'dd/MM/yyyy')}
               </span>
-              <span className={`text-sm font-medium tabular-nums whitespace-nowrap ${amountClass(transaction)}`}>
+              <span
+                className={`text-sm font-medium tabular-nums whitespace-nowrap ${amountClass(transaction)}`}
+              >
                 {formatAmount(transaction, privacyMode)}
               </span>
             </div>
@@ -163,7 +171,11 @@ export const TransactionList: React.FC<TransactionListProps> = ({
               <TransactionDescription transaction={transaction} />
             </div>
             <div className="flex items-center justify-between gap-2">
-              <TransactionCategorySelect transaction={transaction} onUpdate={onTransactionUpdate} />
+              {transaction.transaction_type === TransactionType.TRANSFER ? (
+                'Transfer'
+              ) : (
+                <TransactionCategorySelect transaction={transaction} onUpdate={onTransactionUpdate} />
+              )}
               <DeleteButton transaction={transaction} />
             </div>
           </div>
@@ -186,7 +198,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white text-xs dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody className="bg-white text-sm dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
             {transactions.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
@@ -206,7 +218,11 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                   {formatAmount(transaction, privacyMode)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <TransactionCategorySelect transaction={transaction} onUpdate={onTransactionUpdate} />
+                  {transaction.transaction_type === TransactionType.TRANSFER ? (
+                    'Transfer'
+                  ) : (
+                    <TransactionCategorySelect transaction={transaction} onUpdate={onTransactionUpdate} />
+                  )}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <DeleteButton transaction={transaction} />
@@ -217,11 +233,9 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         </table>
       </div>
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={onPageChange}
-      />
+      {totalPages > 1 && (
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
+      )}
 
       <Dialog.Root open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
         <Dialog.Portal>
@@ -236,8 +250,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
               {pendingDelete && (
                 <>
-                  <span className="font-medium">{pendingDelete.counterparty_name || pendingDelete.description}</span>
-                  {' '}will be permanently deleted. You can undo this afterwards.
+                  <span className="font-medium">
+                    {pendingDelete.counterparty_name || pendingDelete.description}
+                  </span>{' '}
+                  will be deleted. You can undo this until you reload or lock the app.
                 </>
               )}
             </p>
@@ -260,4 +276,4 @@ export const TransactionList: React.FC<TransactionListProps> = ({
       </Dialog.Root>
     </div>
   );
-}; 
+};
