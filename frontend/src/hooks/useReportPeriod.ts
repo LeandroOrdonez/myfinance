@@ -12,14 +12,17 @@ const periods = [
   { id: 'all', months: 'all', period: TimePeriod.ALL_TIME },
 ];
 
+const storedPeriod = () => sessionStorage.getItem('report-months') ?? defaultPeriod.months;
+
 export function useReportPeriodState() {
   const [params, setParams] = useSearchParams();
-  const [previous, remember] = useState(defaultPeriod.months);
+  const [previous, remember] = useState(storedPeriod);
   const duration = params.get('months') ?? previous;
   const selected = periods.find(item => item.months === duration) ?? defaultPeriod;
 
   useEffect(() => {
     remember(selected.months);
+    sessionStorage.setItem('report-months', selected.months);
   }, [selected]);
 
   function selectPeriod(id: string) {

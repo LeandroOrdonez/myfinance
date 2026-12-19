@@ -34,10 +34,11 @@ describe('PrivacyToggle', () => {
 
   it('shows EyeOff styling (privacy on) when privacyMode is true', () => {
     renderWithProvider(true);
-    const button = screen.getByRole('button', { name: /show amounts/i });
+    const button = screen.getByRole('button', { name: /hide amounts/i });
     expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toHaveAttribute('data-tip', 'Show amounts');
     // When on, button should have accent styling
-    expect(button.className).toMatch(/bg-accent/);
+    expect(button.className).toMatch(/icon-button--pressed/);
   });
 
   it('calls togglePrivacyMode when clicked', () => {

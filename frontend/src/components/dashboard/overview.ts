@@ -17,6 +17,8 @@ export interface Overview {
   months: Month[];
 }
 
+const overviewCache = new Map<string, Overview>();
+
 export function useOverview(through?: string, allHistory = false) {
   const [report, setReport] = useState<Overview>();
   const [failed, setFailed] = useState(false);
@@ -24,15 +26,21 @@ export function useOverview(through?: string, allHistory = false) {
   useEffect(() => {
     const controller = new AbortController();
     const refresh = () => setRevision((i) => i + 1);
+    const cacheKey = `${through ?? ''}|${allHistory}`;
     async function load() {
       setFailed(false);
-      setReport(undefined);
+      const cached = overviewCache.get(cacheKey);
+      if (cached) setReport(cached);
+      else setReport(undefined);
       try {
         const { data } = await axios.get<Overview>(`${API_BASE_URL}/statistics/monthly-overview`, {
           params: { through, all_history: allHistory },
           signal: controller.signal,
         });
-        if (!controller.signal.aborted) setReport(data);
+        if (!controller.signal.aborted) {
+          overviewCache.set(cacheKey, data);
+          setReport(data);
+        }
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       }

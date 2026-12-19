@@ -160,15 +160,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess }) => {
     <>
       <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
         <Dialog.Trigger asChild>
-          <button aria-label="Upload CSV" title="Upload CSV" className={clsx(
-            'flex items-center gap-2 p-2.5 xl:px-4 rounded-lg font-medium text-sm',
-            'bg-accent text-white shadow-sm',
-            'hover:bg-accent-dark hover:shadow-md hover:-translate-y-0.5',
-            'transition-all duration-200',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-          )}>
+          <button aria-label="Upload CSV" data-tip="Upload CSV" className="icon-button icon-button--wide icon-button--action">
             <Upload className="w-4 h-4" />
-            <span className="hidden xl:inline">Upload</span>
+            <span className="hidden lg:inline text-sm font-semibold">Upload</span>
           </button>
         </Dialog.Trigger>
 
@@ -265,15 +259,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess }) => {
                     >
                       Cancel
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleImport}
-                      className={clsx(
-                        'px-3 py-1.5 rounded-lg text-sm font-medium',
-                        'bg-accent text-white hover:bg-accent-dark transition-colors',
-                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-                      )}
-                    >
+                    <button type="button" onClick={handleImport} className="primary !px-3 !py-1.5">
                       Import
                     </button>
                   </div>
@@ -301,14 +287,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess }) => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Dialog.Close asChild>
-                      <Link
-                        to="/transactions"
-                        className={clsx(
-                          'px-3 py-1.5 rounded-lg text-sm font-medium',
-                          'bg-accent text-white hover:bg-accent-dark transition-colors',
-                          'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-                        )}
-                      >
+                      <Link to="/transactions" className="primary !px-3 !py-1.5">
                         Review imported transactions
                       </Link>
                     </Dialog.Close>

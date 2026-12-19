@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
 import { Home } from './components/dashboard/Home';
 import { TransactionList } from './components/TransactionList';
@@ -43,7 +43,7 @@ const MoreReports = () => {
 
   return (
     <div className="space-y-6 mt-4">
-      <div className="sticky top-0 z-10 -mx-1 px-1 py-3 -mt-4 bg-[var(--color-bg-primary)] flex flex-wrap items-center justify-between gap-3">
+      <div className="page-heading -mx-1 -mt-4 !py-3">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">More reports</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -51,6 +51,7 @@ const MoreReports = () => {
           </p>
         </div>
         <PeriodSelector
+          compact
           selectedPeriod={id}
           onChange={selectPeriod}
           ariaLabel="Analysis period"
@@ -77,6 +78,11 @@ const MoreReports = () => {
       <CategoryAverages period={period} />
     </div>
   );
+};
+
+const NotFound = () => {
+  const { search } = useLocation();
+  return <Navigate to={'/dashboard' + search} replace />;
 };
 
 const TransactionsView = () => {
@@ -171,7 +177,7 @@ export function App() {
                         </div>
                       }
                     />
-                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>
               </BrowserRouter>
