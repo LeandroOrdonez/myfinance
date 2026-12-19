@@ -31,6 +31,7 @@
 }
 .app-nav a {
   @apply flex items-center justify-center flex-1 lg:flex-auto gap-1 rounded-lg text-sm font-semibold py-2 px-2 xl:px-4;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .app-nav a:not([aria-current]):hover {
   color: var(--color-text-primary);
@@ -52,6 +53,7 @@
 }
 .app-menu :is([role='menuitem'], [role='menuitemradio'], .app-menu-item) {
   @apply flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 .app-menu .menu-check {
   margin-left: auto;
@@ -86,6 +88,7 @@
 .icon-button {
   @apply inline-flex items-center justify-center rounded-lg w-10 h-10;
   color: var(--color-text-secondary);
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .icon-button.is-current,
 .icon-button--pressed {
