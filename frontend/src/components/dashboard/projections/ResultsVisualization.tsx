@@ -101,8 +101,10 @@ const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
 
   return (
     <div className="space-y-3 min-w-0" aria-busy={isLoadingResults || isCalculating}>
-      <div className="flex items-start gap-3 justify-between flex-wrap">
+      <div className="panel flex items-end gap-4 justify-between flex-wrap">
         <div className="flex gap-2 flex-wrap items-start max-w-full">
+          <label className="filter-control">
+            Scenario
           <select
             aria-label="Scenario"
             value={selectedScenarioId ?? ''}
@@ -119,6 +121,7 @@ const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
               </option>
             ))}
           </select>
+          </label>
           {visible?.dates.length ? (
             <ValueModeControl
               showReal={useReal}

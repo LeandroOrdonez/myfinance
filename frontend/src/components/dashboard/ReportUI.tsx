@@ -59,8 +59,9 @@ interface StatProps {
   icon: LucideIcon;
   color: string;
   values?: number[];
+  badge?: string;
 }
-export const Stat = ({ label, amount, note, icon: Icon, color, values = [] }: StatProps) => {
+export const Stat = ({ label, amount, note, icon: Icon, color, values = [], badge }: StatProps) => {
   const money = useMoney();
   const low = Math.min(...values),
     range = Math.max(...values) - low;
@@ -78,9 +79,17 @@ export const Stat = ({ label, amount, note, icon: Icon, color, values = [] }: St
     .join(' ');
   return (
     <div className="panel stat">
-      <div className="flex items-center gap-2">
-        <Icon size={17} color={color} aria-hidden />
-        {label}
+      <div className="stat-heading">
+        <span className="flex items-center gap-2 muted font-semibold">
+          <Icon size={17} color={color} aria-hidden />
+          {label}
+        </span>
+        {(badge || values.length > 1) && (
+          <span className="stat-badge">{badge || (
+            values[values.length - 1] > values[0] ? 'Higher than first month'
+              : values[values.length - 1] < values[0] ? 'Lower than first month' : 'Same as first month'
+          )}</span>
+        )}
       </div>
       <div className="flex items-center justify-between gap-2">
         <strong>{money(amount)}</strong>

@@ -111,7 +111,7 @@ const NetWorthChart: React.FC<NetWorthChartProps> = ({ data, showReal }) => {
             <Tooltip content={<CustomTooltip />} />
             {hasActuals && <Legend />}
             {hasActuals && (
-              <ReferenceLine x={lastActual.date} stroke="#9ca3af" strokeDasharray="4 4" label={{ value: 'Last history month', position: 'insideTopRight', fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+              <ReferenceLine x={lastActual.date} stroke="#9ca3af" strokeDasharray="4 4" label={{ value: 'Last history month', position: 'insideTopLeft', fontSize: 12, fill: 'var(--color-text-secondary)' }} />
             )}
             {hasActuals && (
               <Line isAnimationActive={false}

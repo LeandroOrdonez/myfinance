@@ -37,9 +37,12 @@ const ProjectionDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-w-0">
+    <div className="projection-workspace min-w-0">
       <header className="page-heading">
-        <h1>Projections</h1>
+        <div>
+          <h1>Projections</h1>
+          <p className="muted text-sm mt-1.5">Explore what’s ahead. Compare possibilities, not promises.</p>
+        </div>
         {activeTab !== 'scenarios' && (
           <div role="group" aria-label="Forecast horizon" className="switcher">
             {[1, 3, 5, 10, 20].map((y) => (

@@ -150,7 +150,7 @@ export const MainLayout = () => {
         {announcement}
       </p>
       <header className="app-bar">
-        <div className="frame flex flex-wrap items-center justify-between gap-y-2 py-2.5 lg:py-3">
+        <div className="frame app-bar-inner flex flex-wrap items-center justify-between gap-y-2 py-2.5 lg:py-3">
           <Link to={'/dashboard' + periodSearch}>
             <Brand />
           </Link>
@@ -224,7 +224,7 @@ export const MainLayout = () => {
           </div>
         </div>
       </header>
-      <main id="content" key={pathname} className="frame pb-10 pt-5 sm:pt-7 page-enter">
+      <main id="content" key={pathname} className="frame pb-10 pt-6 sm:pt-8 page-enter">
         <Outlet context={reportPeriod} />
       </main>
     </>

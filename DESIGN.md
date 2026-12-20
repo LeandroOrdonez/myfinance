@@ -2,28 +2,28 @@
 name: MyFinance
 description: Household finances at a glance, from period totals to individual transactions.
 colors:
-  accent: "#3e53ce"
-  accent-dark: "#3246b5"
-  action: "#3e53ce"
-  income: "#485de2"
-  spending: "#e07837"
-  savings: "#149681"
+  accent: "#4a4fd0"
+  accent-dark: "#393eb4"
+  action: "#4146c5"
+  income: "#4a4fd0"
+  spending: "#c2570c"
+  savings: "#0b7a6a"
   shortfall: "#b43638"
   positive: "#087563"
   warning-text: "#a25319"
   rest: "#689897"
-  bg-primary: "#fafbff"
-  bg-secondary: "#f3f5fc"
-  bg-tertiary: "#e5eaff"
-  band: "#eef1fc"
+  bg-primary: "#f7f8fd"
+  bg-secondary: "#f0f2fa"
+  bg-tertiary: "#ecedfc"
+  band: "#eef0f9"
   surface: "#fff"
-  border: "#e0e5f1"
-  text-primary: "#191f3d"
-  text-secondary: "#535b78"
-  text-muted: "#5f6680"
+  border: "#e3e6f2"
+  text-primary: "#171e3b"
+  text-secondary: "#454d70"
+  text-muted: "#606987"
 typography:
   amount: { fontSize: "1.875rem", fontWeight: 650, lineHeight: 1.35, letterSpacing: "-0.04em" }
-  heading: { fontSize: "1.75rem", fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.035em" }
+  heading: { fontSize: "2rem", fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.035em" }
   title: { fontSize: "1.125rem", fontWeight: 600, lineHeight: "1.75rem", letterSpacing: "-0.025em" }
   body: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif", fontSize: "14px", lineHeight: 1.5, letterSpacing: "-0.01em" }
   control: { fontSize: "0.875rem", fontWeight: 600, lineHeight: "1.25rem" }
@@ -32,7 +32,7 @@ rounded:
   md: "6px"
   lg: "8px"
   xl: "12px"
-  panel: "14px"
+  panel: "16px"
 spacing:
   "1": "4px"
   "2": "8px"
@@ -85,13 +85,13 @@ The workspace inherits one sans-serif stack. Use tabular figures throughout `.fr
 
 ## Layout
 
-Follow `frontend/src/workspace.css`. Center the header and main content in the same 1240px frame. Main gutters grow from 12px to 28px at 640px and 36px at 1024px. Use 16px between chart panels and 16px of panel padding, increasing padding to 20px at 640px.
+Follow `frontend/src/workspace.css` and the supplied `ref/MyFinanceDashboardRedesign.html`. Center the header and main content in the same 1280px frame. Main gutters grow from 12px to 28px at 640px and 32px at 1024px. Use 20px between chart panels and 20px of panel padding, increasing padding to 24px at 640px.
 
-Below 1024px, navigation moves under the brand and tools. At 1000px and below, drop sparklines. Below 768px, stack the charts, keep the three totals together and move Money flow sources above the ribbons. Below 640px, compact the switcher and reduce the spending ring from 155px to 104px.
+Below 1024px, navigation moves under the brand and tools. Below 768px, stack the charts and move Money flow sources above the ribbons. Below 640px, stack the three totals with full-size amounts and sparklines, compact the switcher and reduce the spending ring from 155px to 104px. Keep search usable at full row width on phones.
 
 ## Elevation & Depth
 
-Panels sit flat with a 1px border. A small shadow (`0 2px 6px #0f18400a`) lifts the current page on the header band. The floating menu uses Tailwind’s `shadow-lg`.
+Panels have a 1px border, 16px corners and a restrained `0 2px 3px #18214504` shadow. The header is the surface color; a tinted fill marks the current route without a shadow. The floating menu uses Tailwind’s `shadow-lg`.
 
 ## Shapes
 
@@ -103,7 +103,9 @@ Use the broadest corners on panels, then menus, controls and inset selections. R
 - **Period controls** show the selected segment in indigo on a tinted fill. Hovering another enabled segment gives it a neutral fill and a 1px inset border. Use the same order on Dashboard, Analytics and More reports (3M, 6M, YTD, 1Y, 2Y, All). Start on 1Y and preserve the selection across all three views. Expose the active button with `aria-pressed`. Let the control wrap below the heading on narrow screens. Budgets steps one month at a time. Projections measures the forecast horizon in years.
 - **Long ranges** keep every month selectable. Reduce the number of axis labels as the series grows to avoid overlap.
 - **Actions and fields** use solid buttons for changes and text links with SVG arrows for report details. Darken primary buttons on hover and tint links. Keep fields at least 44px tall. Show a 2px focus outline with 2px offset and halve disabled button opacity.
-- **Reports** use `Stat`, `ReportLink` and `ReportState` from `ReportUI.tsx`. Show a loading placeholder, import guidance for an empty account or an alert with retry on failure.
+- **Reports** use `Stat`, `ReportLink` and `ReportState` from `ReportUI.tsx`. Show a loading placeholder, import guidance for an empty account or an alert with retry on failure. Trend badges compare the first and last displayed months, not a fitted trend.
+- **Context summaries** precede dashboard totals and budget figures. DashboardInsight describes the latest imported month without claiming the month is complete; period totals remain independent. Use green or warning theme tokens with a full border and icon. Keep currency out of narrative summaries so privacy preferences remain effective.
+- **Workspaces** retain visible search, category and date labels in Transactions. Group projection scenario and value-basis controls in a separate toolbar, retaining forecast provenance and assumptions.
 - **Money flow** uses one monetary scale on both sides. Highlight the matching ribbon on hover or label focus. Keep small flows selectable through their labels.
 - **Budget gauges** turn orange at 80% used and red above the limit. Cap the fill at 100% and retain the actual percentage and balance.
 

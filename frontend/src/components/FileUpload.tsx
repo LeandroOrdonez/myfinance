@@ -162,7 +162,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess }) => {
         <Dialog.Trigger asChild>
           <button aria-label="Upload CSV" data-tip="Upload CSV" className="icon-button icon-button--wide icon-button--action">
             <Upload className="w-4 h-4" />
-            <span className="hidden lg:inline text-sm font-semibold">Upload</span>
+            <span className="hidden sm:inline text-sm font-semibold">Upload</span>
           </button>
         </Dialog.Trigger>
 

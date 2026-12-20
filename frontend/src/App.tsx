@@ -109,7 +109,10 @@ const TransactionsView = () => {
   return (
     <section className="ledger">
       <div className="page-heading">
-        <h1>Transactions</h1>
+        <div>
+          <h1>Transactions</h1>
+          <p className="muted text-sm mt-1.5">Review your records and keep your categories in order.</p>
+        </div>
         {canUndo && <UndoButton onUndo={undo} canUndo={canUndo} />}
       </div>
       <div className="panel">

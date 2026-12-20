@@ -66,7 +66,10 @@ export const Budgets = () => {
   return (
     <>
       <div className="page-heading">
-        <h1>Budgets</h1>
+        <div>
+          <h1>Budgets</h1>
+          <p className="muted text-sm mt-1.5">Set your limits. Make room for what matters.</p>
+        </div>
         {report.last_date && (
           <div className="switcher items-center">
             <button
@@ -87,6 +90,15 @@ export const Budgets = () => {
           </div>
         )}
       </div>
+      {budgets.length > 0 && (
+        <aside className={`finance-insight${over ? ' finance-insight--warning' : ''}`} aria-label="Budget status">
+          <Wallet size={28} aria-hidden />
+          <div>
+            <p className="font-semibold">{over ? `${over} ${over === 1 ? 'category is' : 'categories are'} over budget` : 'Your budgeted categories are within their limits'}</p>
+            <p className="muted text-sm mt-1">{monthLabel(month)} · {percent(spent, total)} of your total budget used. Spending outside these categories is listed separately.</p>
+          </div>
+        </aside>
+      )}
       {budgets.length > 0 && (
         <div className="stat-grid">
           <Stat
@@ -112,7 +124,7 @@ export const Budgets = () => {
           />
         </div>
       )}
-      <section className="panel">
+      <section className="panel budget-workspace">
         <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
           <h2>Budget vs. actual</h2>
           {privacyMode ? (

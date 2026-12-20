@@ -17,6 +17,7 @@ import {
 } from './overview';
 import PeriodSelector from '../common/PeriodSelector';
 import { MoneyFlow } from './MoneyFlow';
+import { DashboardInsight } from './DashboardInsight';
 
 const Metrics = ({ summary: s }: { summary: Summary }) => {
   const cash = useMoney();
@@ -41,6 +42,7 @@ const Metrics = ({ summary: s }: { summary: Summary }) => {
       />
       <Stat
         label="Savings"
+        badge={s.income ? percent(s.net, s.income) + ' of income' : undefined}
         icon={PiggyBank}
         color="var(--savings)"
         amount={s.net}
@@ -69,7 +71,7 @@ const Allocation = ({ summary: s }: { summary: Summary }) => {
   return (
     <section className="panel flex flex-col">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h2>Income allocation</h2>
+        <h2>Income vs. spending</h2>
         <div className="plot-key">
           <span>
             <Dot color="var(--spending)" />
@@ -122,6 +124,7 @@ const Allocation = ({ summary: s }: { summary: Summary }) => {
           ))}
         </div>
       </div>
+      <p className="chart-caption">Select a month to inspect its balance. Stacks show spending and savings; a shortfall marks spending above income.</p>
       <div className="allocation-detail" aria-live="polite">
         <div className="flex items-center justify-between">
           <b>{monthLabel(current.month)}</b>
@@ -148,7 +151,7 @@ const SpendingMix = ({ summary: s, analytics }: { summary: Summary; analytics: s
   return (
     <section className="panel">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h2>Spending mix</h2>
+        <h2>Where the money went</h2>
         <ReportLink to={analytics}>Money flow</ReportLink>
       </div>
       {!groups.length ? (
@@ -185,7 +188,7 @@ const SpendingMix = ({ summary: s, analytics }: { summary: Summary; analytics: s
             {groups.map((g) => (
               <Link className="mix-entry" key={g.name} to={link(g)}>
                 <Dot color={g.color} />
-                <span>{g.name}</span>
+                <span>{g.name}{!g.values.length && <span className="mix-view-all">View all</span>}</span>
                 <b>{cash(g.total)}</b>
                 <small>{percent(g.total, s.spent)}</small>
               </Link>
@@ -318,7 +321,7 @@ export const Home = ({ analysis = false }: { analysis?: boolean }) => {
           <h1>{analysis ? 'Analytics' : 'Dashboard'}</h1>
           {s && (
             <p className="muted text-sm">
-              {monthLabel(s.start)} – {monthLabel(s.end)} · EUR
+              {monthLabel(s.start)} – {monthLabel(s.end)} · EUR · {s.series.length} {s.series.length === 1 ? 'month' : 'months'}
             </p>
           )}
         </div>
@@ -333,6 +336,7 @@ export const Home = ({ analysis = false }: { analysis?: boolean }) => {
         <ReportState failed={failed} retry={refresh} empty={!!report} />
       ) : analysis ? (
         <>
+          <p className="page-description">Follow your money from income to spending, then explore the categories behind it.</p>
           <nav className="section-tabs" aria-label="Analysis">
             {['Money flow', 'Categories', 'Savings'].map((name, i) => {
               const slug = ['flow', 'categories', 'savings'][i];
@@ -360,8 +364,9 @@ export const Home = ({ analysis = false }: { analysis?: boolean }) => {
         </>
       ) : (
         <>
+          <DashboardInsight summary={s} analytics={analytics} />
           <Metrics summary={s} />
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="dashboard-charts grid md:grid-cols-2 gap-5">
             <Allocation summary={s} />
             <SpendingMix summary={s} analytics={analytics} />
           </div>
