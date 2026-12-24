@@ -312,6 +312,15 @@
 .finance-insight--warning > svg {
   color: var(--warning-text);
 }
+.finance-insight--collapsed {
+  padding: 10px 20px;
+}
+.finance-insight-toggle {
+  margin-left: auto;
+  border: none;
+  width: 32px;
+  height: 32px;
+}
 .chart-caption,
 .page-description {
   color: var(--color-text-muted);

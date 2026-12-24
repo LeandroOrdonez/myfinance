@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ReactNode } from 'react';
 jest.mock('axios', () => ({}));
 jest.mock('./ReportUI', () => ({
@@ -41,6 +41,17 @@ test('uses recorded rather than closed-month language', () => {
   show(3000, 1500);
   expect(screen.getByText(/November income exceeded spending/)).toBeInTheDocument();
   expect(screen.queryByText(/closed/)).not.toBeInTheDocument();
+});
+
+test('collapses to the headline and expands again', () => {
+  show(3000, 1500);
+  const toggle = screen.getByRole('button', { name: 'Collapse summary' });
+  fireEvent.click(toggle);
+  expect(screen.getByText(/November income exceeded spending/)).toBeInTheDocument();
+  expect(screen.queryByText(/monthly balance/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Expand summary' }));
+  expect(screen.getByText(/monthly balance/)).toBeInTheDocument();
 });
 
 test('keeps currency amounts out of narrative when privacy mode is enabled', () => {
